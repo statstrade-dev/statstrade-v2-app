@@ -88,7 +88,7 @@ export function CampaignPromotionView({description,mode,title}){
             <T.Card padding="$4" backgroundColor="$color2" borderRadius="$4">
               <T.YStack gap="$3">
                 <T.XStack justifyContent="space-between">
-                  <T.Text color="$color11">Prize Pool</T.Text>
+                  <T.Text color="$color11">Prize Tally</T.Text>
                   <T.Text color="$green9" fontWeight="700">$50,000</T.Text>
                 </T.XStack>
                 <T.XStack justifyContent="space-between">

@@ -21,12 +21,12 @@ export function IndexLandingHeroText(){
         paddingHorizontal={0}
         $sm={{"alignItems":"center","flexDirection":"column","width":"100%"}}>
         <landing_common.LandingButton
-          href="/new-account"
+          href="/account/register"
           backgroundColor="$accent8"
           color="$white1">{ui.t("New Account")}
         </landing_common.LandingButton>
         <landing_common.LandingButton
-          href="/sign-in"
+          href="/account/sign-in"
           color="$color12"
           backgroundColor="$color1"
           borderWidth={1}

@@ -1,5 +1,7 @@
 import * as ui_router from '@statstrade/component/ui-router.jsx'
 
+import * as loading_ui from '@statstrade/feature/visual/loading.jsx'
+
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
 import * as reputation from '@statstrade/feature/reputation/public-summary.jsx'
@@ -26,7 +28,7 @@ export function profile_display_name(profile){
   let hasFirst = !(firstName == "");
   let hasLast = !(lastName == "");
   let name = (hasFirst && hasLast && (firstName + " " + lastName)) || (hasFirst && firstName) || (hasLast && lastName);
-  return name || (profile.handle && ("@" + profile.handle)) || "";
+  return profile.display_name || (profile.detail && profile.detail.display_name) || name || (profile.handle && ("@" + profile.handle)) || "";
 }
 
 // statstrade-web.feature.profile.profile-public/profile-location [35] 
@@ -59,7 +61,7 @@ export function PublicProfile(){
     <section className="st-page st-user-page">
       <p className="st-kicker">Participant / public profile</p>
       {loading ? (
-        <p role="status" className="st-notice">Loading profile…</p>) : (error ? (
+        <loading_ui.LoadingBar/>) : (error ? (
         <p role="alert" className="st-notice">{error}</p>) : (!profile ? (
         <section className="st-panel">
           <h1>Profile not found</h1>

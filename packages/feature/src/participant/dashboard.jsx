@@ -154,11 +154,11 @@ export function ParticipantDashboard(){
           badge="HOT"/>
         <FeaturedCard
           title="Global Climate Summit"
-          subtitle="Outcome Trading"
+          subtitle="Outcome forecasts"
           image="https://picsum.photos/300/200?random=2"/>
         <FeaturedCard
           title="Esports Championship"
-          subtitle="Tournament Pool"
+          subtitle="Tournament Tally"
           image="https://picsum.photos/300/200?random=3"
           badge="NEW"/>
       </T.ScrollView>

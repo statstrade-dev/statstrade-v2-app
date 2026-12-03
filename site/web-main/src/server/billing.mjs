@@ -55,7 +55,7 @@ export function createBillingHandler({ env = process.env, fetchImpl = fetch } = 
         const customer = await stripe('customers',{'metadata[org_id]':body.org_id},`org-customer:${body.org_id}`)
         mapping = await rpc('web_billing_customer',{org_id:body.org_id,customer:customer.id},serviceKey,serviceKey)
       }
-      const returnUrl = new URL('/manage/billing',env.APP_PUBLIC_URL).href
+      const returnUrl = new URL('/admin/billing',env.APP_PUBLIC_URL).href
       if (operation === 'portal') return Response.json(await stripe('billing_portal/sessions',{customer:mapping.customer,return_url:returnUrl}))
       const session = await stripe('checkout/sessions',{customer:mapping.customer,mode:'setup',currency:'aud',success_url:returnUrl,cancel_url:returnUrl})
       return Response.json({url:session.url})

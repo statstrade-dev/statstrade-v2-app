@@ -1773,6 +1773,7 @@ export function shellRouteModel(section,area){
 
 // statstrade-superadmin.adminweb.workspace/AdminwebShell [559] 
 export function AdminwebShell({section,area,children}){
+  let [navigation_open,set_navigation_open] = React.useState(false);
   let provider_state = substrate.useSubstrateContext();
   let resource = provider_state["resource"];
   let node = resource["client"];
@@ -1784,8 +1785,7 @@ export function AdminwebShell({section,area,children}){
   let route_model = React.useMemo(function (){
     return shellRouteModel(section,area);
   },[section,area]);
-  let route_output = ext_page.listenModelOutput(node,space_id,[group_id,"route"],["output"],null);
-  let route = route_output["current"] || {"section":section,"area":area};
+  let route = {"section":section,"area":area};
   let active_section = route["section"] || section;
   let active_area = route["area"] || area;
   React.useEffect(function (){
@@ -1811,29 +1811,54 @@ export function AdminwebShell({section,area,children}){
     "payments":CreditCard
   };
   return (
-    <T.XStack flex={1} minHeight="100vh" alignItems="stretch">
+    <T.XStack
+      className="st-platform-shell"
+      data-menu-open={navigation_open}
+      flex={1}
+      alignItems="stretch">
+      <button
+        type="button"
+        className="st-platform-nav-toggle"
+        aria-expanded={navigation_open}
+        aria-controls="platform-navigation"
+        onClick={function (){
+            set_navigation_open(!navigation_open);
+          }}>
+        {navigation_open ? "Close navigation" : "Platform navigation"}
+      </button>
       <T.YStack
-        width="clamp(180px, 24vw, 280px)"
-        minWidth={0}
-        flexShrink={0}
-        gap="$2"
-        padding="$3"
+        role="navigation"
         borderRightWidth={1}
+        aria-label="Platform workspace"
         borderColor="$borderColor"
-        overflowY="auto">
+        minWidth={0}
+        overflowY="auto"
+        className="st-platform-sidebar"
+        flexShrink={0}
+        id="platform-navigation"
+        padding="$3"
+        gap="$2">
         <T.XStack
+          className="st-platform-sidebar-head"
           alignItems="center"
           justifyContent="space-between"
           paddingBottom="$3"
           borderBottomWidth={1}
           borderColor="$borderColor">
           <T.Text fontSize="$5" fontWeight="700">Superadmin</T.Text>
-          <T.Anchor href="/" color="$color10">Home</T.Anchor>
+          <T.Anchor href="/adminweb" color="$color10">Home</T.Anchor>
         </T.XStack>
         {groups.map(function (group){
           return (
-            <T.YStack key={group["id"]} gap="$2" paddingTop="$2">
-              <T.XStack alignItems="center" gap="$2">
+            <T.YStack
+              key={group["id"]}
+              className="st-platform-nav-group"
+              gap="$2"
+              paddingTop="$2">
+              <T.XStack
+                className="st-platform-nav-title"
+                alignItems="center"
+                gap="$2">
                 <T.Text
                   fontFamily="monospace"
                   fontSize="$1"
@@ -1854,15 +1879,21 @@ export function AdminwebShell({section,area,children}){
                 return (
                   <T.YStack key={entry["section"]} gap="$1">
                     <T.Anchor
+                      className="st-platform-nav-link"
                       href={entry["href"]}
-                      ariaCurrent={selected ? "page" : null}
+                      aria-current={selected ? "page" : null}
                       paddingHorizontal="$2"
                       paddingVertical="$2"
                       borderRadius="$3"
                       backgroundColor={selected ? "$color3" : "transparent"}>
                       <T.XStack alignItems="center" gap="$2">
-                        {Icon ? React.createElement(Icon,{"size":17,"aria_hidden":true}) : null}
-                        <T.Text fontFamily="monospace" fontSize="$2" color="$color10">{entry["number"]}</T.Text>
+                        {Icon ? React.createElement(Icon,{"size":17,"aria-hidden":true}) : null}
+                        <T.Text
+                          className="st-platform-nav-code"
+                          fontFamily="monospace"
+                          fontSize="$2"
+                          color="$color10">{entry["number"]}
+                        </T.Text>
                         <T.Text fontWeight="600">{entry["label"]}</T.Text>
                       </T.XStack>
                     </T.Anchor>
@@ -1872,6 +1903,7 @@ export function AdminwebShell({section,area,children}){
                           let area_selected = active_area == area_entry["key"];
                           return (
                             <T.Anchor
+                              className="st-platform-nav-link"
                               key={area_entry["key"]}
                               href={area_entry["href"] || WORKSPACE_PAGE_HREFS_SPEC[section + "/" + area_entry["key"]]}
                               ariaCurrent={area_selected ? "page" : null}
@@ -1891,11 +1923,17 @@ export function AdminwebShell({section,area,children}){
             </T.YStack>);
         })}
       </T.YStack>
-      <T.YStack flex={1} minWidth={0}>{children}</T.YStack>
+      <T.YStack
+        className="st-platform-content"
+        role="main"
+        id="platform-content"
+        flex={1}
+        minWidth={0}>{children}
+      </T.YStack>
     </T.XStack>);
 }
 
-// statstrade-superadmin.adminweb.workspace/useTableRows [687] 
+// statstrade-superadmin.adminweb.workspace/useTableRows [695] 
 export function useTableRows(table,fields,context){
   let reference_fields = WORKSPACE_POSTGREST_REFS[table] || [];
   let request_fields = fields.map(function (field){
@@ -1904,7 +1942,7 @@ export function useTableRows(table,fields,context){
   return global_table.useTableRows(table,request_fields,context);
 }
 
-// statstrade-superadmin.adminweb.workspace/WorkspaceContent [699] 
+// statstrade-superadmin.adminweb.workspace/WorkspaceContent [707] 
 export function WorkspaceContent(props){
   let {area,section} = props;
   let actor_id = props["actor_id"] || props["actorId"] || props["actor-id"];
@@ -1988,7 +2026,7 @@ export function WorkspaceContent(props){
     </AdminwebShell>);
 }
 
-// statstrade-superadmin.adminweb.workspace/CampaignManagement [1026] 
+// statstrade-superadmin.adminweb.workspace/CampaignManagement [1034] 
 export function CampaignManagement({section,area}){
   let [target_user_id,set_target_user_id] = React.useState("");
   let [reason,set_reason] = React.useState("");
@@ -2067,7 +2105,7 @@ export function CampaignManagement({section,area}){
     </AdminwebShell>);
 }
 
-// statstrade-superadmin.adminweb.workspace/SuperadminGate [1092] 
+// statstrade-superadmin.adminweb.workspace/SuperadminGate [1100] 
 export function SuperadminGate({children}){
   let provider_state = substrate.useSubstrateContext();
   let resource = provider_state["resource"];
@@ -2109,7 +2147,7 @@ export function SuperadminGate({children}){
     </T.YStack>);
 }
 
-// statstrade-superadmin.adminweb.workspace/AdminWorkspaceGuard [1141] 
+// statstrade-superadmin.adminweb.workspace/AdminWorkspaceGuard [1149] 
 export function AdminWorkspaceGuard(props){
   let {area,section} = props;
   let actor_id = props["actor_id"] || props["actorId"] || props["actor-id"];
@@ -2123,7 +2161,7 @@ export function AdminWorkspaceGuard(props){
     <SuperadminGate>{content}</SuperadminGate>) : content;
 }
 
-// statstrade-superadmin.adminweb.workspace/AdminWorkspace [1163] 
+// statstrade-superadmin.adminweb.workspace/AdminWorkspace [1171] 
 export function AdminWorkspace({section,area,content}){
   let [session] = sb.useListenSession();
   let current_session = session || {};
@@ -2142,7 +2180,7 @@ export function AdminWorkspace({section,area,content}){
     </T.YStack>);
 }
 
-// statstrade-superadmin.adminweb.workspace/MODULE [1181] 
+// statstrade-superadmin.adminweb.workspace/MODULE [1189] 
 export var MODULE = {
   "WORKSPACE_GROUPS":WORKSPACE_GROUPS,
   "WORKSPACES":WORKSPACES,

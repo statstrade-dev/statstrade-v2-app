@@ -1,4 +1,4 @@
-// statstrade-web.groups.registry/Groups [115] 
+// statstrade-web.groups.registry/Groups [118] 
 export var Groups = {
   "dashboard":{
     "id":"web-main/dashboard",
@@ -26,18 +26,19 @@ export var Groups = {
     "outputs":["metrics","campaigns","topics"],
     "actions":{}
   },
-  "dive-manage":{
-    "id":"web-main/dive-manage",
-    "key":"dive-manage",
-    "area":"member",
+  "publication-context":{
+    "id":"web-main/publication-context",
+    "key":"publication-context",
+    "area":"public",
     "models":{
       "snapshot":{
         "kind":"rpc",
         "rpc":{
-          "id":"web-dive-snapshot",
+          "id":"web-civic-snapshot",
           "schema":"stats_rpc",
           "input":[
             {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
             {"name":"params","symbol":"params","type":"jsonb"}
           ],
           "return":"jsonb",
@@ -45,28 +46,15 @@ export var Groups = {
         },
         "requires-actor":false,
         "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
+        "bindings":["page-key","brand-id","params"]
       }
     },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
+    "actions":{}
   },
-  "publication-context":{
-    "id":"web-main/publication-context",
-    "key":"publication-context",
-    "area":"public",
+  "wallet":{
+    "id":"web-main/wallet",
+    "key":"wallet",
+    "area":"member",
     "models":{
       "snapshot":{
         "kind":"rpc",
@@ -179,6 +167,30 @@ export var Groups = {
     },
     "outputs":["brand","settings","members","invites","api_keys"],
     "actions":{
+      "organisation-invite-email-create":{
+        "rpc":{
+          "id":"org-invite-email-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "revoke-invite":{
+        "rpc":{
+          "id":"org-invite-email-revoke",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
       "update-settings":{
         "rpc":{
           "id":"org-update",
@@ -401,6 +413,38 @@ export var Groups = {
     },
     "actions":{}
   },
+  "areas":{
+    "id":"web-main/areas",
+    "key":"areas",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "topic-preview":{
+    "id":"web-main/topic-preview",
+    "key":"topic-preview",
+    "area":"member",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
   "profile":{
     "id":"web-main/profile",
     "key":"profile",
@@ -495,6 +539,47 @@ export var Groups = {
       "setup-payment-method":{"transport":"http","path":"/api/billing/setup"},
       "manage-billing":{"transport":"http","path":"/api/billing/portal"}
     }
+  },
+  "newsroom-imports":{
+    "id":"web-main/newsroom-imports",
+    "key":"newsroom-imports",
+    "area":"brand",
+    "models":{},
+    "actions":{
+      "topics":{"transport":"http","path":"/api/newsroom/topics"},
+      "withdraw":{"transport":"http","path":"/api/newsroom/withdraw"},
+      "preview-file":{"transport":"http","path":"/api/newsroom/preview-file"},
+      "media-upload":{"transport":"http","path":"/api/newsroom/media-upload"},
+      "draft":{"transport":"http","path":"/api/newsroom/draft"},
+      "import":{"transport":"http","path":"/api/newsroom/import"},
+      "publish":{"transport":"http","path":"/api/newsroom/publish"},
+      "media-publish":{"transport":"http","path":"/api/newsroom/media-publish"},
+      "preview":{"transport":"http","path":"/api/newsroom/preview"},
+      "approve":{"transport":"http","path":"/api/newsroom/approve"},
+      "import-file":{"transport":"http","path":"/api/newsroom/import-file"},
+      "connections":{"transport":"http","path":"/api/newsroom/connections"}
+    }
+  },
+  "reader-feed":{
+    "id":"web-main/reader-feed",
+    "key":"reader-feed",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-reader-feed",
+          "schema":"stats_rpc",
+          "input":[{"name":"params","symbol":"params","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["params"]
+      }
+    },
+    "actions":{}
   },
   "invites":{
     "id":"web-main/invites",
@@ -755,48 +840,29 @@ export var Groups = {
           "flags":{}
         }
       },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
       "topic-set-close":{
         "rpc":{
           "id":"org-topic-set-close",
           "schema":"stats_rpc",
           "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
-  "dive-browse":{
-    "id":"web-main/dive-browse",
-    "key":"dive-browse",
-    "area":"public",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-dive-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
-      }
-    },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
           "return":"jsonb",
           "flags":{}
         }
@@ -876,43 +942,6 @@ export var Groups = {
     },
     "actions":{}
   },
-  "dive-review":{
-    "id":"web-main/dive-review",
-    "key":"dive-review",
-    "area":"member",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-dive-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
-      }
-    },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
   "question":{
     "id":"web-main/question",
     "key":"question",
@@ -933,6 +962,27 @@ export var Groups = {
       }
     },
     "actions":{
+      "pool-claim":{
+        "rpc":{
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
       "submit-forecast":{
         "rpc":{
           "id":"user-forecast-submit",
@@ -945,6 +995,18 @@ export var Groups = {
             "symbol":"probabilities",
             "type":"jsonb"
           }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
           ],
           "return":"jsonb",
           "flags":{}
@@ -963,23 +1025,62 @@ export var Groups = {
           "flags":{}
         }
       },
-      "pool-lock":{
+      "reputation-exchange":{
         "rpc":{
-          "id":"user-pool-lock",
+          "id":"user-reputation-exchange",
           "schema":"stats_rpc",
           "input":[
-            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
             {"name":"command_id","symbol":"command_id","type":"uuid"}
           ],
           "return":"jsonb",
           "flags":{}
         }
       },
-      "pool-claim":{
+      "market-command":{
         "rpc":{
-          "id":"user-pool-claim",
+          "id":"org-market-command",
           "schema":"stats_rpc",
-          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
+          ],
           "return":"jsonb",
           "flags":{}
         }
@@ -1010,6 +1111,30 @@ export var Groups = {
       }
     },
     "actions":{
+      "create-topic":{
+        "rpc":{
+          "id":"org-content-topic-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-category":{
+        "rpc":{
+          "id":"org-content-category-save",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
       "save-issue":{
         "rpc":{
           "id":"org-issue-save",
@@ -1058,42 +1183,26 @@ export var Groups = {
     },
     "actions":{}
   },
-  "dive-detail":{
-    "id":"web-main/dive-detail",
-    "key":"dive-detail",
+  "front-page":{
+    "id":"web-main/front-page",
+    "key":"front-page",
     "area":"public",
     "models":{
       "snapshot":{
         "kind":"rpc",
         "rpc":{
-          "id":"web-dive-snapshot",
+          "id":"web-front-page",
           "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
+          "input":[{"name":"params","symbol":"params","type":"jsonb"}],
           "return":"jsonb",
           "flags":{}
         },
         "requires-actor":false,
         "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
+        "bindings":["params"]
       }
     },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
+    "actions":{}
   },
   "public-profile":{
     "id":"web-main/public-profile",
@@ -1118,7 +1227,7 @@ export var Groups = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "outputs":["profile"],
+    "outputs":["profile","reputation"],
     "actions":{}
   },
   "newsroom":{
@@ -1254,7 +1363,14 @@ export var Groups = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "outputs":["brand","tokens","configs","budgets","awards"],
+    "outputs":[
+      "brand",
+      "tokens",
+      "configs",
+      "budgets",
+      "awards",
+      "reputation_breakdown"
+    ],
     "actions":{
       "save-programme":{
         "rpc":{
@@ -1346,6 +1462,13 @@ export var Groups = {
       }
     }
   },
+  "atelier-preview":{
+    "id":"web-main/atelier-preview",
+    "key":"atelier-preview",
+    "area":"preview",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
   "analytics":{
     "id":"web-main/analytics",
     "key":"analytics",
@@ -1371,6 +1494,36 @@ export var Groups = {
     },
     "outputs":["metrics","campaigns","topics"],
     "actions":{}
+  },
+  "preferences":{
+    "id":"web-main/preferences",
+    "key":"preferences",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-reader-preferences",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[null],"output":null},"options":{}}
+      }
+    },
+    "actions":{
+      "save-preferences":{
+        "rpc":{
+          "id":"web-reader-preferences",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
   },
   "tokens":{
     "id":"web-main/tokens",
@@ -1430,52 +1583,146 @@ export var Groups = {
   }
 };
 
-// statstrade-web.groups.registry/Routes [116] 
+// statstrade-web.groups.registry/Routes [119] 
 export var Routes = {
-  "/manage/invite":{
-    "id":"web-main/invites",
-    "key":"invites",
-    "area":"brand",
+  "/topics/[topic_id]/discussion":{
+    "id":"web-main/question",
+    "key":"question",
+    "area":"public",
     "models":{
       "snapshot":{
         "kind":"rpc",
         "rpc":{
-          "id":"web-page-snapshot",
+          "id":"web-question",
           "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
           "return":"jsonb",
           "flags":{}
         },
         "requires-actor":false,
         "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
+        "bindings":["topic-id"]
       }
     },
-    "outputs":["invites","members"],
     "actions":{
-      "organisation-invite-email-create":{
+      "pool-claim":{
         "rpc":{
-          "id":"org-invite-email-create",
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
           "schema":"stats_rpc",
           "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"email","symbol":"email","type":"text"}
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
           ],
           "return":"jsonb",
           "flags":{}
         }
       },
-      "revoke-invite":{
+      "submit-forecast":{
         "rpc":{
-          "id":"org-invite-email-revoke",
+          "id":"user-forecast-submit",
           "schema":"stats_rpc",
           "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"email","symbol":"email","type":"text"}
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"probabilities",
+            "symbol":"probabilities",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-quote":{
+        "rpc":{
+          "id":"user-pool-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"amount","symbol":"amount","type":"numeric"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "reputation-exchange":{
+        "rpc":{
+          "id":"user-reputation-exchange",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
           ],
           "return":"jsonb",
           "flags":{}
@@ -1490,150 +1737,59 @@ export var Routes = {
     "models":{"route":{"kind":"local"}},
     "actions":{}
   },
-  "/freediving/[slug]":{
-    "id":"web-main/dive-detail",
-    "key":"dive-detail",
+  "/account/onboarding":{
+    "id":"web-main/preferences",
+    "key":"preferences",
     "area":"public",
     "models":{
       "snapshot":{
         "kind":"rpc",
         "rpc":{
-          "id":"web-dive-snapshot",
+          "id":"web-reader-preferences",
           "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
           "return":"jsonb",
           "flags":{}
         },
         "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
+        "model":{"defaults":{"args":[null],"output":null},"options":{}}
       }
     },
     "actions":{
-      "command":{
+      "save-preferences":{
         "rpc":{
-          "id":"user-dive-command",
+          "id":"web-reader-preferences",
           "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
           "return":"jsonb",
           "flags":{}
         }
       }
     }
   },
-  "/manage/settings":{
-    "id":"web-main/settings",
-    "key":"settings",
-    "area":"brand",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-page-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "outputs":["brand","settings","members","invites","api_keys"],
+  "/account/register":{
+    "id":"web-main/new-account",
+    "key":"new-account",
+    "area":"auth",
+    "models":{"route":{"kind":"local"}},
     "actions":{
-      "update-settings":{
-        "rpc":{
-          "id":"org-update",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "settings-update":{
-        "rpc":{
-          "id":"org-settings-update",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "add-member":{
-        "rpc":{
-          "id":"org-member-add",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"member_id","symbol":"member_id","type":"uuid"},
-            {"name":"level","symbol":"level","type":"text"},
-            {"name":"scope","symbol":"scope","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "defaults":{"scope":[],"level":"member"}
-      },
-      "remove-member":{
-        "rpc":{
-          "id":"org-member-remove",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"member_id","symbol":"member_id","type":"uuid"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "create-api-key":{
-        "rpc":{
-          "id":"org-apikey-create-scoped",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"label","symbol":"label","type":"citext"},
-            {"name":"scopes","symbol":"scopes","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "revoke-api-key":{
-        "rpc":{
-          "id":"org-apikey-revoke",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"key_lookup","symbol":"key_lookup","type":"text"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
+      "sign-in":{"transport":"auth"},
+      "sign-up":{"transport":"auth"},
+      "sign-in-oauth":{"transport":"auth"},
+      "password-reset":{"transport":"auth"}
     }
   },
   "/about/cookies":{
     "id":"web-main/cookies",
     "key":"cookies",
     "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/design/atelier":{
+    "id":"web-main/atelier-preview",
+    "key":"atelier-preview",
+    "area":"preview",
     "models":{"route":{"kind":"local"}},
     "actions":{}
   },
@@ -1644,7 +1800,14 @@ export var Routes = {
     "models":{"route":{"kind":"local"}},
     "actions":{}
   },
-  "/manage/analytics":{
+  "/site/about-us":{
+    "id":"web-main/site-about-us",
+    "key":"site-about-us",
+    "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/admin/analytics":{
     "id":"web-main/analytics",
     "key":"analytics",
     "area":"brand",
@@ -1670,9 +1833,9 @@ export var Routes = {
     "outputs":["metrics","campaigns","topics"],
     "actions":{}
   },
-  "/manage":{
-    "id":"web-main/dashboard",
-    "key":"dashboard",
+  "/admin/reputation/budgets":{
+    "id":"web-main/reputation-budgets",
+    "key":"reputation-budgets",
     "area":"brand",
     "models":{
       "snapshot":{
@@ -1693,47 +1856,39 @@ export var Routes = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "outputs":["metrics","campaigns","topics"],
-    "actions":{}
-  },
-  "/":{
-    "id":"web-main/today",
-    "key":"today",
-    "area":"public",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
+    "outputs":["tokens","configs","budgets"],
+    "actions":{
+      "create-budget":{
         "rpc":{
-          "id":"web-civic-snapshot",
+          "id":"org-reward-budget-create",
           "schema":"stats_rpc",
           "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
             {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
+            {"name":"token_id","symbol":"token_id","type":"uuid"},
+            {"name":"playable_id","symbol":"playable_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
           ],
           "return":"jsonb",
           "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
+        }
+      },
+      "update-budget":{
+        "rpc":{
+          "id":"org-reward-budget-update",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"budget_id","symbol":"budget_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
       }
     },
-    "actions":{}
+    "read-key":"reputation"
   },
-  "/new-account":{
-    "id":"web-main/new-account",
-    "key":"new-account",
-    "area":"auth",
-    "models":{"route":{"kind":"local"}},
-    "actions":{
-      "sign-in":{"transport":"auth"},
-      "sign-up":{"transport":"auth"},
-      "sign-in-oauth":{"transport":"auth"},
-      "password-reset":{"transport":"auth"}
-    }
-  },
-  "/issues/[issue_id]":{
+  "/research/[issue_id]/sources":{
     "id":"web-main/issue",
     "key":"issue",
     "area":"public",
@@ -1799,6 +1954,154 @@ export var Routes = {
       }
     }
   },
+  "/areas":{
+    "id":"web-main/areas",
+    "key":"areas",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "/research/[issue_id]/topics":{
+    "id":"web-main/issue",
+    "key":"issue",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{
+      "submit-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "follow-issue":{
+        "rpc":{
+          "id":"user-issue-follow",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"enabled","symbol":"enabled","type":"boolean"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "report-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-report",
+          "schema":"stats_rpc",
+          "input":[
+            {
+            "name":"contribution_id",
+            "symbol":"contribution_id",
+            "type":"uuid"
+          },
+            {"name":"reason","symbol":"reason","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/site/get-involved":{
+    "id":"web-main/site-get-involved",
+    "key":"site-get-involved",
+    "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/":{
+    "id":"web-main/today",
+    "key":"today",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "/account/wallet":{
+    "id":"web-main/wallet",
+    "key":"wallet",
+    "area":"member",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
   "/newsroom":{
     "id":"web-main/newsroom",
     "key":"newsroom",
@@ -1820,7 +2123,103 @@ export var Routes = {
     },
     "actions":{}
   },
-  "/manage/billing":{
+  "/account/preferences":{
+    "id":"web-main/preferences",
+    "key":"preferences",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-reader-preferences",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[null],"output":null},"options":{}}
+      }
+    },
+    "actions":{
+      "save-preferences":{
+        "rpc":{
+          "id":"web-reader-preferences",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/research/[issue_id]":{
+    "id":"web-main/issue",
+    "key":"issue",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{
+      "submit-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "follow-issue":{
+        "rpc":{
+          "id":"user-issue-follow",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"enabled","symbol":"enabled","type":"boolean"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "report-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-report",
+          "schema":"stats_rpc",
+          "input":[
+            {
+            "name":"contribution_id",
+            "symbol":"contribution_id",
+            "type":"uuid"
+          },
+            {"name":"reason","symbol":"reason","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/admin/billing":{
     "id":"web-main/billing",
     "key":"billing",
     "area":"brand",
@@ -1861,7 +2260,253 @@ export var Routes = {
       "manage-billing":{"transport":"http","path":"/api/billing/portal"}
     }
   },
-  "/manage/tokens":{
+  "/reputation/design":{
+    "id":"web-main/reputation-preview",
+    "key":"reputation-preview",
+    "area":"preview",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/topics/[topic_id]/sources":{
+    "id":"web-main/question",
+    "key":"question",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-question",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["topic-id"]
+      }
+    },
+    "actions":{
+      "pool-claim":{
+        "rpc":{
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "submit-forecast":{
+        "rpc":{
+          "id":"user-forecast-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"probabilities",
+            "symbol":"probabilities",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-quote":{
+        "rpc":{
+          "id":"user-pool-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"amount","symbol":"amount","type":"numeric"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "reputation-exchange":{
+        "rpc":{
+          "id":"user-reputation-exchange",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/admin/editorial/preview/[import_id]":{
+    "id":"web-main/topic-preview",
+    "key":"topic-preview",
+    "area":"member",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/admin/editorial":{
+    "id":"web-main/editorial",
+    "key":"editorial",
+    "area":"brand",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{
+      "create-topic":{
+        "rpc":{
+          "id":"org-content-topic-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-category":{
+        "rpc":{
+          "id":"org-content-category-save",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-issue":{
+        "rpc":{
+          "id":"org-issue-save",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"campaign_id","symbol":"campaign_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "review-reasoning":{
+        "rpc":{
+          "id":"org-reasoning-review",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/account/reset-password":{
+    "id":"web-main/forgot-password",
+    "key":"forgot-password",
+    "area":"auth",
+    "models":{"route":{"kind":"local"}},
+    "actions":{
+      "sign-in":{"transport":"auth"},
+      "sign-up":{"transport":"auth"},
+      "sign-in-oauth":{"transport":"auth"},
+      "password-reset":{"transport":"auth"}
+    }
+  },
+  "/admin/tokens":{
     "id":"web-main/tokens",
     "key":"tokens",
     "area":"brand",
@@ -1917,70 +2562,9 @@ export var Routes = {
       }
     }
   },
-  "/reputation/design":{
-    "id":"web-main/reputation-preview",
-    "key":"reputation-preview",
-    "area":"preview",
-    "models":{"route":{"kind":"local"}},
-    "actions":{}
-  },
-  "/profile":{
-    "id":"web-main/profile",
-    "key":"profile",
-    "area":"member",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-page-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "outputs":["public","secret"],
-    "actions":{
-      "save-public":{
-        "rpc":{
-          "id":"user-set-public",
-          "schema":"stats_rpc",
-          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "save-secret":{
-        "rpc":{
-          "id":"user-set-secret",
-          "schema":"stats_rpc",
-          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "publish-reputation":{
-        "rpc":{
-          "id":"user-reputation-publish",
-          "schema":"stats_rpc",
-          "input":[{"name":"enabled","symbol":"enabled","type":"boolean"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
-  "/forecasts":{
-    "id":"web-main/forecasts",
-    "key":"forecasts",
+  "/research/[issue_id]/read":{
+    "id":"web-main/issue",
+    "key":"issue",
     "area":"public",
     "models":{
       "snapshot":{
@@ -2001,171 +2585,42 @@ export var Routes = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "actions":{}
-  },
-  "/questions/[topic_id]":{
-    "id":"web-main/question",
-    "key":"question",
-    "area":"public",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-question",
-          "schema":"stats_rpc",
-          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["topic-id"]
-      }
-    },
     "actions":{
-      "submit-forecast":{
+      "submit-reasoning":{
         "rpc":{
-          "id":"user-forecast-submit",
+          "id":"user-reasoning-submit",
           "schema":"stats_rpc",
           "input":[
-            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
-            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "follow-issue":{
+        "rpc":{
+          "id":"user-issue-follow",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"enabled","symbol":"enabled","type":"boolean"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "report-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-report",
+          "schema":"stats_rpc",
+          "input":[
             {
-            "name":"probabilities",
-            "symbol":"probabilities",
-            "type":"jsonb"
-          }
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "pool-quote":{
-        "rpc":{
-          "id":"user-pool-quote",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
-            {"name":"amount","symbol":"amount","type":"numeric"},
-            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "pool-lock":{
-        "rpc":{
-          "id":"user-pool-lock",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
-            {"name":"command_id","symbol":"command_id","type":"uuid"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "pool-claim":{
-        "rpc":{
-          "id":"user-pool-claim",
-          "schema":"stats_rpc",
-          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
-  "/activity":{
-    "id":"web-main/activity",
-    "key":"activity",
-    "area":"member",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-civic-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "actions":{}
-  },
-  "/newsroom/[publication_id]":{
-    "id":"web-main/newsroom-detail",
-    "key":"newsroom-detail",
-    "area":"public",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"newsroom-publications",
-          "schema":"stats_rpc",
-          "input":[{"name":"query","symbol":"query","type":"jsonb"}],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["params"]
-      }
-    },
-    "actions":{}
-  },
-  "/manage/editorial":{
-    "id":"web-main/editorial",
-    "key":"editorial",
-    "area":"brand",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-civic-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "actions":{
-      "save-issue":{
-        "rpc":{
-          "id":"org-issue-save",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"campaign_id","symbol":"campaign_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "review-reasoning":{
-        "rpc":{
-          "id":"org-reasoning-review",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
+            "name":"contribution_id",
+            "symbol":"contribution_id",
+            "type":"uuid"
+          },
+            {"name":"reason","symbol":"reason","type":"text"}
           ],
           "return":"jsonb",
           "flags":{}
@@ -2173,194 +2628,7 @@ export var Routes = {
       }
     }
   },
-  "/about/terms":{
-    "id":"web-main/terms",
-    "key":"terms",
-    "area":"public",
-    "models":{"route":{"kind":"local"}},
-    "actions":{}
-  },
-  "/about/features":{
-    "id":"web-main/features",
-    "key":"features",
-    "area":"public",
-    "models":{"route":{"kind":"local"}},
-    "actions":{}
-  },
-  "/manage/campaigns":{
-    "id":"web-main/campaigns",
-    "key":"campaigns",
-    "area":"brand",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-page-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "outputs":["campaigns"],
-    "actions":{
-      "campaign-create":{
-        "rpc":{
-          "id":"org-campaign-create",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "campaign-update":{
-        "rpc":{
-          "id":"org-campaign-update",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"campaign_id","symbol":"campaign_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "campaign-archive":{
-        "rpc":{
-          "id":"org-campaign-archive",
-          "schema":"stats_rpc",
-          "input":[{"name":"campaign_id","symbol":"campaign_id","type":"uuid"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "campaign-unarchive":{
-        "rpc":{
-          "id":"org-campaign-unarchive",
-          "schema":"stats_rpc",
-          "input":[{"name":"campaign_id","symbol":"campaign_id","type":"uuid"}],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
-  "/sign-in":{
-    "id":"web-main/sign-in",
-    "key":"sign-in",
-    "area":"auth",
-    "models":{"route":{"kind":"local"}},
-    "actions":{
-      "sign-in":{"transport":"auth"},
-      "sign-up":{"transport":"auth"},
-      "sign-in-oauth":{"transport":"auth"},
-      "password-reset":{"transport":"auth"}
-    }
-  },
-  "/manage/reputation/budgets":{
-    "id":"web-main/reputation-budgets",
-    "key":"reputation-budgets",
-    "area":"brand",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-page-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","brand-id","params"]
-      }
-    },
-    "outputs":["tokens","configs","budgets"],
-    "actions":{
-      "create-budget":{
-        "rpc":{
-          "id":"org-reward-budget-create",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"token_id","symbol":"token_id","type":"uuid"},
-            {"name":"playable_id","symbol":"playable_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      },
-      "update-budget":{
-        "rpc":{
-          "id":"org-reward-budget-update",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"org_id","symbol":"org_id","type":"uuid"},
-            {"name":"budget_id","symbol":"budget_id","type":"uuid"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    },
-    "read-key":"reputation"
-  },
-  "/freediving/review":{
-    "id":"web-main/dive-review",
-    "key":"dive-review",
-    "area":"member",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-dive-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
-      }
-    },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
-  },
-  "/manage/markets":{
+  "/admin/markets":{
     "id":"web-main/markets",
     "key":"markets",
     "area":"brand",
@@ -2488,6 +2756,24 @@ export var Routes = {
           "flags":{}
         }
       },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
       "topic-set-close":{
         "rpc":{
           "id":"org-topic-set-close",
@@ -2499,10 +2785,83 @@ export var Routes = {
       }
     }
   },
-  "/u/[handle]":{
-    "id":"web-main/public-profile",
-    "key":"public-profile",
+  "/research/[issue_id]/timeline":{
+    "id":"web-main/issue",
+    "key":"issue",
     "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{
+      "submit-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "follow-issue":{
+        "rpc":{
+          "id":"user-issue-follow",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"issue_id","symbol":"issue_id","type":"uuid"},
+            {"name":"enabled","symbol":"enabled","type":"boolean"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "report-reasoning":{
+        "rpc":{
+          "id":"user-reasoning-report",
+          "schema":"stats_rpc",
+          "input":[
+            {
+            "name":"contribution_id",
+            "symbol":"contribution_id",
+            "type":"uuid"
+          },
+            {"name":"reason","symbol":"reason","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/site/faq":{
+    "id":"web-main/site-faq",
+    "key":"site-faq",
+    "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/account/profile":{
+    "id":"web-main/profile",
+    "key":"profile",
+    "area":"member",
     "models":{
       "snapshot":{
         "kind":"rpc",
@@ -2522,22 +2881,429 @@ export var Routes = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "outputs":["profile"],
-    "actions":{}
-  },
-  "/forgot-password":{
-    "id":"web-main/forgot-password",
-    "key":"forgot-password",
-    "area":"auth",
-    "models":{"route":{"kind":"local"}},
+    "outputs":["public","secret"],
     "actions":{
-      "sign-in":{"transport":"auth"},
-      "sign-up":{"transport":"auth"},
-      "sign-in-oauth":{"transport":"auth"},
-      "password-reset":{"transport":"auth"}
+      "save-public":{
+        "rpc":{
+          "id":"user-set-public",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-secret":{
+        "rpc":{
+          "id":"user-set-secret",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "publish-reputation":{
+        "rpc":{
+          "id":"user-reputation-publish",
+          "schema":"stats_rpc",
+          "input":[{"name":"enabled","symbol":"enabled","type":"boolean"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
     }
   },
-  "/manage/reputation":{
+  "/topics/[topic_id]/perspectives":{
+    "id":"web-main/question",
+    "key":"question",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-question",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["topic-id"]
+      }
+    },
+    "actions":{
+      "pool-claim":{
+        "rpc":{
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "submit-forecast":{
+        "rpc":{
+          "id":"user-forecast-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"probabilities",
+            "symbol":"probabilities",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-quote":{
+        "rpc":{
+          "id":"user-pool-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"amount","symbol":"amount","type":"numeric"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "reputation-exchange":{
+        "rpc":{
+          "id":"user-reputation-exchange",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/admin":{
+    "id":"web-main/dashboard",
+    "key":"dashboard",
+    "area":"brand",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["metrics","campaigns","topics"],
+    "actions":{}
+  },
+  "/topics/[topic_id]":{
+    "id":"web-main/question",
+    "key":"question",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-question",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["topic-id"]
+      }
+    },
+    "actions":{
+      "pool-claim":{
+        "rpc":{
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "submit-forecast":{
+        "rpc":{
+          "id":"user-forecast-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"probabilities",
+            "symbol":"probabilities",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-quote":{
+        "rpc":{
+          "id":"user-pool-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"amount","symbol":"amount","type":"numeric"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "reputation-exchange":{
+        "rpc":{
+          "id":"user-reputation-exchange",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/newsroom/[publication_id]":{
+    "id":"web-main/newsroom-detail",
+    "key":"newsroom-detail",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"newsroom-publications",
+          "schema":"stats_rpc",
+          "input":[{"name":"query","symbol":"query","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["params"]
+      }
+    },
+    "actions":{}
+  },
+  "/account":{
+    "id":"web-main/profile",
+    "key":"profile",
+    "area":"member",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["public","secret"],
+    "actions":{
+      "save-public":{
+        "rpc":{
+          "id":"user-set-public",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-secret":{
+        "rpc":{
+          "id":"user-set-secret",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "publish-reputation":{
+        "rpc":{
+          "id":"user-reputation-publish",
+          "schema":"stats_rpc",
+          "input":[{"name":"enabled","symbol":"enabled","type":"boolean"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/admin/reputation":{
     "id":"web-main/reputation",
     "key":"reputation",
     "area":"brand",
@@ -2560,7 +3326,14 @@ export var Routes = {
         "bindings":["page-key","brand-id","params"]
       }
     },
-    "outputs":["brand","tokens","configs","budgets","awards"],
+    "outputs":[
+      "brand",
+      "tokens",
+      "configs",
+      "budgets",
+      "awards",
+      "reputation_breakdown"
+    ],
     "actions":{
       "save-programme":{
         "rpc":{
@@ -2652,18 +3425,31 @@ export var Routes = {
       }
     }
   },
-  "/freediving":{
-    "id":"web-main/dive-browse",
-    "key":"dive-browse",
-    "area":"public",
+  "/account/sign-in":{
+    "id":"web-main/sign-in",
+    "key":"sign-in",
+    "area":"auth",
+    "models":{"route":{"kind":"local"}},
+    "actions":{
+      "sign-in":{"transport":"auth"},
+      "sign-up":{"transport":"auth"},
+      "sign-in-oauth":{"transport":"auth"},
+      "password-reset":{"transport":"auth"}
+    }
+  },
+  "/account/connections":{
+    "id":"web-main/profile",
+    "key":"profile",
+    "area":"member",
     "models":{
       "snapshot":{
         "kind":"rpc",
         "rpc":{
-          "id":"web-dive-snapshot",
+          "id":"web-page-snapshot",
           "schema":"stats_rpc",
           "input":[
             {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
             {"name":"params","symbol":"params","type":"jsonb"}
           ],
           "return":"jsonb",
@@ -2671,17 +3457,110 @@ export var Routes = {
         },
         "requires-actor":false,
         "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
+        "bindings":["page-key","brand-id","params"]
       }
     },
+    "outputs":["public","secret"],
     "actions":{
-      "command":{
+      "save-public":{
         "rpc":{
-          "id":"user-dive-command",
+          "id":"user-set-public",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "save-secret":{
+        "rpc":{
+          "id":"user-set-secret",
+          "schema":"stats_rpc",
+          "input":[{"name":"m","symbol":"m","type":"jsonb"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "publish-reputation":{
+        "rpc":{
+          "id":"user-reputation-publish",
+          "schema":"stats_rpc",
+          "input":[{"name":"enabled","symbol":"enabled","type":"boolean"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/account/forgot-password":{
+    "id":"web-main/forgot-password",
+    "key":"forgot-password",
+    "area":"auth",
+    "models":{"route":{"kind":"local"}},
+    "actions":{
+      "sign-in":{"transport":"auth"},
+      "sign-up":{"transport":"auth"},
+      "sign-in-oauth":{"transport":"auth"},
+      "password-reset":{"transport":"auth"}
+    }
+  },
+  "/about/terms":{
+    "id":"web-main/terms",
+    "key":"terms",
+    "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/about/features":{
+    "id":"web-main/features",
+    "key":"features",
+    "area":"public",
+    "models":{"route":{"kind":"local"}},
+    "actions":{}
+  },
+  "/admin/invite":{
+    "id":"web-main/invites",
+    "key":"invites",
+    "area":"brand",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
           "schema":"stats_rpc",
           "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["invites","members"],
+    "actions":{
+      "organisation-invite-email-create":{
+        "rpc":{
+          "id":"org-invite-email-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "revoke-invite":{
+        "rpc":{
+          "id":"org-invite-email-revoke",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
           ],
           "return":"jsonb",
           "flags":{}
@@ -2689,7 +3568,449 @@ export var Routes = {
       }
     }
   },
-  "/issues":{
+  "/admin/campaigns":{
+    "id":"web-main/campaigns",
+    "key":"campaigns",
+    "area":"brand",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["campaigns"],
+    "actions":{
+      "campaign-create":{
+        "rpc":{
+          "id":"org-campaign-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "campaign-update":{
+        "rpc":{
+          "id":"org-campaign-update",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"campaign_id","symbol":"campaign_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "campaign-archive":{
+        "rpc":{
+          "id":"org-campaign-archive",
+          "schema":"stats_rpc",
+          "input":[{"name":"campaign_id","symbol":"campaign_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "campaign-unarchive":{
+        "rpc":{
+          "id":"org-campaign-unarchive",
+          "schema":"stats_rpc",
+          "input":[{"name":"campaign_id","symbol":"campaign_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/u/[handle]":{
+    "id":"web-main/public-profile",
+    "key":"public-profile",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["profile","reputation"],
+    "actions":{}
+  },
+  "/topics":{
+    "id":"web-main/forecasts",
+    "key":"forecasts",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "/topics/[topic_id]/market":{
+    "id":"web-main/question",
+    "key":"question",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-question",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["topic-id"]
+      }
+    },
+    "actions":{
+      "pool-claim":{
+        "rpc":{
+          "id":"user-pool-claim",
+          "schema":"stats_rpc",
+          "input":[{"name":"topic_id","symbol":"topic_id","type":"uuid"}],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-lock":{
+        "rpc":{
+          "id":"user-pool-lock",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "submit-forecast":{
+        "rpc":{
+          "id":"user-forecast-submit",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"probabilities",
+            "symbol":"probabilities",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-order":{
+        "rpc":{
+          "id":"user-market-order",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"quote_id","symbol":"quote_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "pool-quote":{
+        "rpc":{
+          "id":"user-pool-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"amount","symbol":"amount","type":"numeric"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "reputation-exchange":{
+        "rpc":{
+          "id":"user-reputation-exchange",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"reward_id","symbol":"reward_id","type":"uuid"},
+            {"name":"points","symbol":"points","type":"bigint"},
+            {"name":"yes_percent","symbol":"yes_percent","type":"integer"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-command":{
+        "rpc":{
+          "id":"org-market-command",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"action","symbol":"action","type":"text"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"},
+            {
+            "name":"configuration",
+            "symbol":"configuration",
+            "type":"jsonb"
+          }
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-cancel":{
+        "rpc":{
+          "id":"user-market-cancel",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"order_id","symbol":"order_id","type":"uuid"},
+            {"name":"command_id","symbol":"command_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "market-quote":{
+        "rpc":{
+          "id":"user-market-quote",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"topic_id","symbol":"topic_id","type":"uuid"},
+            {"name":"prospect_id","symbol":"prospect_id","type":"uuid"},
+            {"name":"side","symbol":"side","type":"text"},
+            {"name":"shares","symbol":"shares","type":"bigint"},
+            {"name":"price","symbol":"price","type":"numeric"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/areas/[area_id]":{
+    "id":"web-main/areas",
+    "key":"areas",
+    "area":"public",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "/admin/settings":{
+    "id":"web-main/settings",
+    "key":"settings",
+    "area":"brand",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-page-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "outputs":["brand","settings","members","invites","api_keys"],
+    "actions":{
+      "organisation-invite-email-create":{
+        "rpc":{
+          "id":"org-invite-email-create",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "revoke-invite":{
+        "rpc":{
+          "id":"org-invite-email-revoke",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"email","symbol":"email","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "update-settings":{
+        "rpc":{
+          "id":"org-update",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "settings-update":{
+        "rpc":{
+          "id":"org-settings-update",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"m","symbol":"m","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "add-member":{
+        "rpc":{
+          "id":"org-member-add",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"member_id","symbol":"member_id","type":"uuid"},
+            {"name":"level","symbol":"level","type":"text"},
+            {"name":"scope","symbol":"scope","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "defaults":{"scope":[],"level":"member"}
+      },
+      "remove-member":{
+        "rpc":{
+          "id":"org-member-remove",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"member_id","symbol":"member_id","type":"uuid"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "create-api-key":{
+        "rpc":{
+          "id":"org-apikey-create-scoped",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"label","symbol":"label","type":"citext"},
+            {"name":"scopes","symbol":"scopes","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      },
+      "revoke-api-key":{
+        "rpc":{
+          "id":"org-apikey-revoke",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"key_lookup","symbol":"key_lookup","type":"text"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        }
+      }
+    }
+  },
+  "/account/activity":{
+    "id":"web-main/activity",
+    "key":"activity",
+    "area":"member",
+    "models":{
+      "snapshot":{
+        "kind":"rpc",
+        "rpc":{
+          "id":"web-civic-snapshot",
+          "schema":"stats_rpc",
+          "input":[
+            {"name":"page_key","symbol":"page_key","type":"text"},
+            {"name":"org_id","symbol":"org_id","type":"uuid"},
+            {"name":"params","symbol":"params","type":"jsonb"}
+          ],
+          "return":"jsonb",
+          "flags":{}
+        },
+        "requires-actor":false,
+        "model":{"defaults":{"args":[],"output":null},"options":{}},
+        "bindings":["page-key","brand-id","params"]
+      }
+    },
+    "actions":{}
+  },
+  "/research":{
     "id":"web-main/issues",
     "key":"issues",
     "area":"public",
@@ -2713,42 +4034,5 @@ export var Routes = {
       }
     },
     "actions":{}
-  },
-  "/freediving/manage":{
-    "id":"web-main/dive-manage",
-    "key":"dive-manage",
-    "area":"member",
-    "models":{
-      "snapshot":{
-        "kind":"rpc",
-        "rpc":{
-          "id":"web-dive-snapshot",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"page_key","symbol":"page_key","type":"text"},
-            {"name":"params","symbol":"params","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        },
-        "requires-actor":false,
-        "model":{"defaults":{"args":[],"output":null},"options":{}},
-        "bindings":["page-key","params"]
-      }
-    },
-    "actions":{
-      "command":{
-        "rpc":{
-          "id":"user-dive-command",
-          "schema":"stats_rpc",
-          "input":[
-            {"name":"action","symbol":"action","type":"text"},
-            {"name":"m","symbol":"m","type":"jsonb"}
-          ],
-          "return":"jsonb",
-          "flags":{}
-        }
-      }
-    }
   }
 };

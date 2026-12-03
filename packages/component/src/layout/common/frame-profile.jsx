@@ -44,7 +44,7 @@ export function LayoutUserProfile({controls}){
   let api = ui.useApiContext();
   let user = kd.get_in(api,["queries","get_user","output"]) || {};
   let pathname = ui_router.usePathname();
-  let isManager = pathname ? pathname.startsWith("/manage") : false;
+  let isManager = pathname && ((pathname == "/admin") || pathname.startsWith("/admin/"));
   let {first_name,last_name} = user;
   let displayName = controls.handle || controls.email || "No Handle";
   let displayInitials = (controls.handle || controls.email || "S").substring(0,2);
@@ -125,7 +125,7 @@ export function LayoutUserProfile({controls}){
               <MenuIconLink
                 icon={RotateCcw}
                 text={isManager ? "Switch to Participant" : "Switch to Brand Manager"}
-                link={isManager ? "/" : "/manage"}
+                link={isManager ? "/" : "/admin"}
                 color="$color12"
                 height={44}
                 paddingHorizontal="$4"/>

@@ -58,13 +58,14 @@
     ]
   },
   "include": [
+    ".next-real-data/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
     "src/**/*.js",
     "src/**/*.jsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    ".next-real-data/types/**/*.ts"
+    ".next-workbench/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

@@ -10,6 +10,8 @@ import * as worker from '@statstrade/edge/substrate/worker.jsx'
 
 import * as auth from '@statstrade/edge/remote/util-supabase.jsx'
 
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
+
 import * as global from '@statstrade/edge/global-store.jsx'
 
 import * as api from '@statstrade/edge/substrate/page-api.jsx'
@@ -18,7 +20,7 @@ import * as common from '@statstrade/edge/substrate/common.jsx'
 
 import * as visual from '@statstrade/feature/visual/shell.jsx'
 
-// statstrade-web.lib.page-models/PublicModels [13] 
+// statstrade-web.lib.page-models/PublicModels [14] 
 export function PublicModels({scope,children}){
   let options = React.useMemo(function (){
     return {
@@ -31,7 +33,7 @@ export function PublicModels({scope,children}){
     <worker.SubstrateProvider options={options}>{children}</worker.SubstrateProvider>);
 }
 
-// statstrade-web.lib.page-models/PageModels [17] 
+// statstrade-web.lib.page-models/PageModels [18] 
 export function PageModels({routeKey,children}){
   let entry = React.useContext(auth.AuthEntryContext);
   let route = router.useRouter();
@@ -41,8 +43,16 @@ export function PageModels({routeKey,children}){
     scope.current = crypto.randomUUID();
   }
   let definition = registry.Routes[routeKey];
+  let needsModels = definition && Object.values(definition.models).some(function (model){
+    return !(model.kind == "local");
+  });
   let actor = entry && entry.session && entry.session.user && entry.session.user.id;
-  let private_page = definition && ["brand","member"].includes(definition.area);
+  let private_page = definition && (["brand","member"].includes(definition.area) || (routeKey.startsWith("/account/") && ![
+    "/account/sign-in",
+    "/account/register",
+    "/account/forgot-password",
+    "/account/reset-password"
+  ].includes(routeKey)));
   let resource = entry && entry.worker && entry.worker.ready && {
     "client":entry.worker.client,
     "config":{"primary":{"id":"db/primary"}},
@@ -62,7 +72,11 @@ export function PageModels({routeKey,children}){
         <h1>Unable to restore sign-in</h1>
         <p role="alert">{entry.error}</p>
         <button onClick={entry.refetch}>Retry sign-in</button>
-        <Link href="/sign-in">Sign in</Link>
+        <Link
+          href={journey.signInHref(
+              ((typeof window) == "undefined") ? "/" : (window.location.pathname + window.location.search + window.location.hash)
+            )}>Sign in
+        </Link>
       </section>);
   }
   if(private_page && !actor){
@@ -71,7 +85,12 @@ export function PageModels({routeKey,children}){
         <p className="st-kicker">Your workspace</p>
         <h1>Sign in required</h1>
         <p>Use your account to open this workspace.</p>
-        <Link className="st-primary-button" href="/sign-in">Sign in to Statstrade</Link>
+        <Link
+          className="st-primary-button"
+          href={journey.signInHref(
+              ((typeof window) == "undefined") ? "/" : (window.location.pathname + window.location.search + window.location.hash)
+            )}>Sign in to Statstrade
+        </Link>
       </section>);
   }
   if(private_page && !resource){
@@ -92,10 +111,11 @@ export function PageModels({routeKey,children}){
           "token":entry && entry.session && entry.session.access_token,
           "brand":brand && brand.id
         }}>
-      <visual.StaffBoundary>
-        {(definition && (definition.area == "brand")) ? (
-          <visual.BrandBoundary>{children}</visual.BrandBoundary>) : children}
-      </visual.StaffBoundary>
+      {needsModels ? (
+        <visual.StaffBoundary>
+          {(definition && (definition.area == "brand")) ? (
+            <visual.BrandBoundary>{children}</visual.BrandBoundary>) : children}
+        </visual.StaffBoundary>) : children}
     </api.PageContext.Provider>);
   if(resource){
     return (

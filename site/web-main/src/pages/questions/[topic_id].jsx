@@ -1,5 +1,7 @@
 import dynamic from 'next/dynamic'
 
+import {loadSharePage} from '@statstrade/web-main/server/social-cards.mjs'
+
 // statstrade-web.page.questions._topic_id_/Workspace [5] 
 export var Workspace = dynamic(function (){
   return import("@statstrade/feature/reputation/question.jsx").then(function (module){
@@ -14,6 +16,11 @@ export function Page(){
 }
 
 // statstrade-web.page.questions._topic_id_/page-model-key [8] 
-Page["pageModelKey"] = "/questions/[topic_id]";
+Page["pageModelKey"] = "/topics/[topic_id]";
+
+// statstrade-web.page.questions._topic_id_/getServerSideProps [10] 
+export function getServerSideProps(context){
+  return loadSharePage("topic",context.params.topic_id);
+}
 
 export default Page

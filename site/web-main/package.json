@@ -98,6 +98,7 @@
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "5.16.9",
     "@statstrade/config-eslint": "*",
     "@tamagui/build": "^1.144.1",
     "@tamagui/next-plugin": "^1.144.1",

@@ -1,9 +1,9 @@
-import * as civic from '@statstrade/feature/civic/pages.jsx'
+import * as civic from '@statstrade/feature/civic/today.jsx'
 
 // statstrade-web.page.index/Page [5] 
 export function Page(){
   return (
-    <civic.Browse mode="today"/>);
+    <civic.Today/>);
 }
 
 // statstrade-web.page.index/page-model-key [6] 

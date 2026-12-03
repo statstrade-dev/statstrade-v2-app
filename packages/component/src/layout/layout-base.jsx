@@ -128,9 +128,9 @@ export function LayoutBase({showDevWebsocket,showDevtool,sharedWorkerEnabled,chi
       <LayoutBaseInner sharedWorkerEnabled={sharedWorkerEnabled}>
         <TToast.ToastProvider>
           <devtool.FrameDevtoolProvider>
-            {(process.env.NEXT_PUBLIC_DEV || showDevtool) ? (
+            {(!(process.env.NODE_ENV == "production") && (process.env.NEXT_PUBLIC_DEV || showDevtool)) ? (
               <devtool.FrameDevtoolPanel/>) : null}
-            {(process.env.NEXT_PUBLIC_DEV_WS || showDevWebsocket) ? (
+            {(!(process.env.NODE_ENV == "production") && (process.env.NEXT_PUBLIC_DEV_WS || showDevWebsocket)) ? (
               <LayoutBaseDevWebsocket/>) : null}
             <TToast.ToastViewport left={10} top={10} zIndex={100000000}/>
             <frame_toast.FrameToast/>

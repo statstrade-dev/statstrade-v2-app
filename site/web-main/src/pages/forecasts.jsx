@@ -7,6 +7,6 @@ export function Page(){
 }
 
 // statstrade-web.page.forecasts/page-model-key [6] 
-Page["pageModelKey"] = "/forecasts";
+Page["pageModelKey"] = "/topics";
 
 export default Page

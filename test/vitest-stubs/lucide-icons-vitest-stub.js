@@ -6,6 +6,7 @@ export {
   StubIcon as BarChart3,
   StubIcon as BookOpen,
   StubIcon as Building2,
+  StubIcon as CalendarDays,
   StubIcon as ChartNoAxesCombined,
   StubIcon as Check,
   StubIcon as CheckCircle2,

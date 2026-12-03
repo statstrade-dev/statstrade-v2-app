@@ -6,42 +6,42 @@ import
 export var navGroups = [
   {
   "items":[
-    {"id":"home","label":"Home","icon":House,"path":"/manage"},
+    {"id":"home","label":"Home","icon":House,"path":"/admin"},
     {
     "id":"campaigns",
     "label":"Campaigns",
     "icon":Megaphone,
-    "path":"/manage/campaigns"
+    "path":"/admin/campaigns"
   },
     {
     "id":"invites",
     "label":"Invites",
     "icon":Mail,
-    "path":"/manage/invite"
+    "path":"/admin/invite"
   },
     {
     "id":"markets",
     "label":"Markets",
     "icon":Store,
-    "path":"/manage/markets"
+    "path":"/admin/markets"
   },
     {
     "id":"tokens",
     "label":"Tokens",
     "icon":Coins,
-    "path":"/manage/tokens"
+    "path":"/admin/tokens"
   },
     {
     "id":"reputation",
     "label":"Reputation & rewards",
     "icon":Award,
-    "path":"/manage/reputation"
+    "path":"/admin/reputation"
   },
     {
     "id":"analytics",
     "label":"Analytics",
     "icon":BarChart,
-    "path":"/manage/analytics"
+    "path":"/admin/analytics"
   }
   ]
 },
@@ -51,13 +51,13 @@ export var navGroups = [
     "id":"billing",
     "label":"Billing",
     "icon":CreditCard,
-    "path":"/manage/billing"
+    "path":"/admin/billing"
   },
     {
     "id":"settings",
     "label":"Settings",
     "icon":Settings,
-    "path":"/manage/settings"
+    "path":"/admin/settings"
   }
   ]
 }

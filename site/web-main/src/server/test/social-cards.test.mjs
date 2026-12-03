@@ -1,0 +1,25 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createShareLoader} from '../social-cards.mjs';
+const id='96000000-0000-4000-8000-000000000100';
+const env={SUPABASE_URL:'https://public.example.test',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test',SUPABASE_SECRET_KEY:'never-use-this'};
+test('public issue uses shortcode, title, summary and revisioned image URL',async()=>{let call;const loader=createShareLoader({env,fetchImpl:async(url,options)=>{call={url,options};return Response.json({issue:{id:'hidden-id',shortcode:'AbC_123',title:'<b>A council decision</b>',summary:'Evidence and context',subjects:['Politics']}})}});const card=await loader('issue','AbC_123');assert.equal(card.title,'A council decision');assert.equal(card.url,'https://statstrade.com.au/issues/AbC_123');assert.match(card.image,/kind=issue&id=AbC_123&v=[a-f0-9]{12}$/);assert.equal(JSON.parse(call.options.body).params.issue_id,'AbC_123');assert.equal(call.options.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);assert.equal(call.options.headers.Authorization,undefined);assert.ok(!JSON.stringify(call).includes(env.SUPABASE_SECRET_KEY));});
+test('topic card uses only publicly available topic content',async()=>{const load=createShareLoader({env,fetchImpl:async()=>Response.json({question:{id,title:'Will the proposal pass?',summary:'A public question',subjects:['Housing']}})});const card=await load('topic',id);assert.equal(card.url,'https://statstrade.com.au/questions/'+id);assert.equal(card.description,'A public question');const privateLoad=createShareLoader({env,fetchImpl:async()=>Response.json({question:{title:'Private draft',status:'draft'}})});assert.equal(await privateLoad('topic',id),null);});
+test('invalid identifiers never reach the backend; edits change the image version',async()=>{let count=0;const load=createShareLoader({env,fetchImpl:async()=>{count++;return Response.json({question:{id,title:'Version '+count,summary:'x'.repeat(400)}})}});assert.equal(await load('topic','../../private'),null);assert.equal(count,0);const a=await load('topic',id),b=await load('topic',id);assert.notEqual(a.version,b.version);assert.equal(a.description.length,260);});
+test('backend rejection never returns an alleged public card',async()=>{const load=createShareLoader({env,fetchImpl:async()=>new Response('',{status:403})});await assert.rejects(load('issue','AbC123'),/Public data unavailable/);});
+
+test('published artwork is included in revisions; private and external image hints are ignored',async()=>{
+ const load=path=>createShareLoader({env,fetchImpl:async()=>Response.json({question:{id,title:'A public question',image:{path,preview_src:'https://untrusted.test/private'}}})})('topic',id);
+ const a=await load('topics/a.webp'),b=await load('topics/b.webp');assert.match(a.artwork.url,/^https:\/\/public.example.test\/storage\/v1\/object\/public\/statstrade-reader-published\/topics\/a.webp$/);assert.notEqual(a.version,b.version);assert.equal((await load('../private.png')).artwork,undefined);
+});
+test('unavailable artwork retains a usable text-only OG card',async()=>{
+ const {prepareArtwork,cardElement}=await import('../social-cards.mjs');const card={title:'A public question',label:'Housing',artwork:{url:'https://public.example.test/image.webp'}};
+ const prepared=await prepareArtwork(card,{fetchImpl:async()=>new Response('',{status:404})});assert.equal(prepared.artwork,null);const h=(type,props,...children)=>({type,props,children});assert.ok(JSON.stringify(cardElement(prepared,null,h)).includes('A public question'));
+});
+test('artwork uses embedded image bytes and a large picture panel',async()=>{
+ const {prepareArtwork,cardElement}=await import('../social-cards.mjs');const card=await prepareArtwork({title:'A public question',label:'Housing',artwork:{url:'https://public.example.test/image.webp',credit:'AI-generated conceptual illustration'}},{normalizeImage:async input=>input,fetchImpl:async()=>new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/webp'}})});assert.match(card.artwork.data,/^data:image\/png;base64,/);const h=(type,props,...children)=>({type,props,children});const result=JSON.stringify(cardElement(card,null,h));assert.match(result,/"width":510/);assert.match(result,/Illustration/);
+});
+test('invalid OG requests cannot reuse another topic cache entry',async()=>{
+ const {handleShareImage}=await import('../social-cards.mjs');const response=await handleShareImage(new Request('https://statstrade.com.au/api/og?kind=topic&id=invalid'));assert.equal(response.status,404);assert.equal(response.headers.get('Cache-Control'),'no-store');assert.equal(response.headers.get('Netlify-Vary'),'query=kind|id|v');
+});
+
+test('storyline previews use the new label while existing issue URLs and RPCs stay valid',async()=>{const load=createShareLoader({env,fetchImpl:async()=>Response.json({issue:{id:'AbC123',title:'A developing story'}})});const card=await load('issue','AbC123');assert.equal(card.label,'Storyline briefing');assert.match(card.url,/\/issues\/AbC123$/)});

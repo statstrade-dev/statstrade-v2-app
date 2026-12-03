@@ -176,7 +176,11 @@ export function AuthRuntimeProvider({children}){
       callback_session["user"] = (callback_user["user"] || callback_user);
       impl_session.set_session(impl,callback_session);
       impl_session.auto_refresh_start(impl);
-      localStorage.setItem(client_auth.REFRESH_TOKEN_KEY,callback_refresh_token);
+      client_auth.safeStorage(
+        "setItem",
+        client_auth.REFRESH_TOKEN_KEY,
+        callback_refresh_token
+      );
       window.history.replaceState(
         window.history.state,
         "",
@@ -184,7 +188,7 @@ export function AuthRuntimeProvider({children}){
       );
     }
     let session = await client_supabase.current_session(node,client_auth.SERVICE_ID,{});
-    let refresh_token = (session && session["refresh_token"]) || localStorage.getItem(client_auth.REFRESH_TOKEN_KEY);
+    let refresh_token = (session && session["refresh_token"]) || client_auth.safeStorage("getItem",client_auth.REFRESH_TOKEN_KEY);
     let refresh_at = (Date.now() / 1000) + 180;
     if(refresh_token && ((null == session) || (null == session["expires_at"]) || (session["expires_at"] <= refresh_at))){
       try{
@@ -193,7 +197,7 @@ export function AuthRuntimeProvider({children}){
         impl_session.auto_refresh_start(impl);
       }
       catch(_){
-        localStorage.removeItem(client_auth.REFRESH_TOKEN_KEY);
+        client_auth.safeStorage("removeItem",client_auth.REFRESH_TOKEN_KEY);
         impl_session.set_session(impl,null);
         session = null;
       }
@@ -256,14 +260,32 @@ export function AuthRuntimeProvider({children}){
   },[resource,scope,token]);
   let status = ((null == resource) || entry_query["isPending"]) ? "loading" : "ready";
   let value = {
-    "status":status,
     "entry":entry,
-    "session":entry && entry["session"],
-    "authenticated":Boolean(token),
-    "impersonated":Boolean(entry && entry["impersonated"]),
-    "worker":worker,
     "error":entry_query["error"] && entry_query["error"]["message"],
-    "refetch":entry_query["refetch"]
+    "status":status,
+    "refetch":entry_query["refetch"],
+    "session":entry && entry["session"],
+    "impersonated":Boolean(entry && entry["impersonated"]),
+    "upgradeSession":async function (session){
+        let verified = await verifiedOAuthUser(
+          process.env.NEXT_PUBLIC_SUPABASE_URL,
+          process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+          session.access_token
+        );
+        if(!(verified.id == (entry && entry.session && entry.session.user.id))){
+          throw new Error("Verification belongs to another account.");
+        }
+        let current = resource_ref.current;
+        let next = Object.assign({},session,{
+          "user":verified,
+          "expires_at":(Date.now() / 1000) + session.expires_in
+        });
+        impl_session.set_session(current.impl,next);
+        impl_session.auto_refresh_start(current.impl);
+        await client_auth.publishOrStoreSession(current.node,next,"MFA_CHALLENGE_VERIFIED");
+      },
+    "authenticated":Boolean(token),
+    "worker":worker
   };
   return (
     <client_auth.AuthEntryContext.Provider value={value}>

@@ -163,9 +163,9 @@ export function MarketsList(){
           icon={Users}
           color="$purple10"/>
         <ui_manage.StatCard
-          label="Avg Stake"
+          label="Average contribution"
           value={stats.avgStake}
-          subValue="points per bet"
+          subValue="points per entry"
           icon={Clock}
           color="$pink10"/>
       </T.XStack>

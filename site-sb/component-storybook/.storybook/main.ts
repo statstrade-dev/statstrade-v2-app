@@ -1,13 +1,23 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import path from 'path';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const config: StorybookConfig = {
-  stories: [
-    '../src/stories/ui-*.stories.jsx',
-    '../src/stories/adminweb/**/*.stories.jsx',
-    '../src/stories/superadmin/**/*.stories.jsx',
-    '../src/stories/**/*.csf.stories.@(js|jsx|ts|tsx|mdx)',
-  ],
+  // The generated tree also contains Vitest/integration suites and stale
+  // compiler support modules. Only visual CSF modules belong in the index.
+  stories: async () => {
+    const root = path.resolve(__dirname, '../src/stories');
+    return readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter(file => /\.stories\.(jsx?|tsx?|mdx)$/.test(file))
+      .filter(file => {
+        const source = readFileSync(path.join(root, file), 'utf8');
+        const visual = file.includes('.csf.stories.') ||
+          (/export default Metadata\b/.test(source) && /(?:const|let|var) Metadata = \{(?:title|"title"):/.test(source));
+        return visual && !/from ['"]vitest['"]/.test(source);
+      })
+      .sort()
+      .map(file => path.join(root, file));
+  },
   addons: [
     // '@storybook/addon-react-native-web',
   ],

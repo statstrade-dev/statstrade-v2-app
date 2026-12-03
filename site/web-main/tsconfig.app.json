@@ -58,7 +58,11 @@
     ]
   },
   "include": [
+    ".next-atelier-test/types/**/*.ts",
+    ".next-dev/types/**/*.ts",
     ".next-model-test/types/**/*.ts",
+    ".next-onboarding-overlay-test/types/**/*.ts",
+    ".next-production/types/**/*.ts",
     ".next-real-data/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",

@@ -6,6 +6,8 @@ import
   {Activity,FlaskConical,LogIn,LogOut,Minus,Monitor,SquareMinus,SquarePlus,User,Wrench}
  from '@tamagui/lucide-icons'
 
+import * as devtools_auth from '@statstrade/edge/lib/js/react/devtools-auth.jsx'
+
 import * as kd from '@xtalk/lang/common-data.js'
 
 import * as rq from '@statstrade/edge/lib/js/lib/react-query.jsx'
@@ -30,28 +32,25 @@ import * as gu from '@statstrade/edge/global-ui.jsx'
 
 import * as api_debug from '@statstrade/edge/remote/api-debug.jsx'
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolContext [30] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolContext [31] 
 export var FrameDevtoolContext = React.createContext();
 
-// statsui.basic.layout.common.frame-devtool/api-sign-in [33] 
+// statsui.basic.layout.common.frame-devtool/api-sign-in [34] 
 export function api_sign_in(user){
   if(!user.password){
     throw new Error("This account has no password configured.");
   }
   gs.setStore(["dev","user"],user.handle);
   gs.setStore(["dev","sign-in"],true);
-  return sb.signInWithPassword(sb.getClient(),user).then(function (response){
-    if(response.error){
-      throw response.error;
-    }
-    return response;
-  }).catch(function (error){
+  return devtools_auth.signInWithAccount(function (account){
+    return sb.signInWithPassword(sb.getClient(),account);
+  },user).catch(function (error){
     gs.setStore(["dev","sign-in"],false);
     throw error;
   });
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolLayout [60] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolLayout [57] 
 export function FrameDevtoolLayout({children,color}){
   return (
     <T.View
@@ -66,7 +65,7 @@ export function FrameDevtoolLayout({children,color}){
     </T.View>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolPopup [77] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolPopup [74] 
 export function FrameDevtoolPopup({arrowProps,children,color,contentProps,icon,placement}){
   let [open,setOpen] = React.useState(false);
   return (
@@ -96,7 +95,7 @@ export function FrameDevtoolPopup({arrowProps,children,color,contentProps,icon,p
     </ui.PopoverMenu>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolButton [103] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolButton [100] 
 export function FrameDevtoolButton({children,onPress,...props}){
   return (
     <ui.ButtonNormal
@@ -108,13 +107,13 @@ export function FrameDevtoolButton({children,onPress,...props}){
     </ui.ButtonNormal>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolIconButton [112] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolIconButton [109] 
 export function FrameDevtoolIconButton({children,...props}){
   return (
     <ui.ButtonNormal margin={0} padding="3px" size="$1" width="12px" {...props}>{children}</ui.ButtonNormal>);
 }
 
-// statsui.basic.layout.common.frame-devtool/frameDevtoolUserAccounts [125] 
+// statsui.basic.layout.common.frame-devtool/frameDevtoolUserAccounts [122] 
 export var frameDevtoolUserAccounts = [
   {
   "email":"super@statstrade.io",
@@ -142,10 +141,10 @@ export var frameDevtoolUserAccounts = [
   {"email":"zcaudate@outlook.com","handle":"zcaudate"}
 ];
 
-// statsui.basic.layout.common.frame-devtool/frameDevtoolUserAccountsLu [144] 
+// statsui.basic.layout.common.frame-devtool/frameDevtoolUserAccountsLu [141] 
 export var frameDevtoolUserAccountsLu = kd.arr_juxt(frameDevtoolUserAccounts,kd.key_fn("handle"),kl.identity);
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolUserRow [149] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolUserRow [146] 
 export function FrameDevtoolUserRow({user}){
   let {api,controls,page} = React.useContext(FrameDevtoolContext);
   let backgroundColor = "$color1";
@@ -217,7 +216,7 @@ export function FrameDevtoolUserRow({user}){
     </T.XStack>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolUser [232] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolUser [229] 
 export function FrameDevtoolUser(){
   let {api,controls} = React.useContext(FrameDevtoolContext);
   React.useEffect(function (){
@@ -249,7 +248,7 @@ export function FrameDevtoolUser(){
     </FrameDevtoolPopup>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolSharedWorker [276] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolSharedWorker [273] 
 export function FrameDevtoolSharedWorker(){
   let {controls,sharedWorker} = React.useContext(FrameDevtoolContext);
   let state = kd.get_in(sharedWorker,["state"]);
@@ -288,7 +287,7 @@ export function FrameDevtoolSharedWorker(){
     </FrameDevtoolPopup>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolActivity [334] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolActivity [331] 
 export function FrameDevtoolActivity(){
   let context = React.useContext(FrameDevtoolContext);
   let {controls} = context;
@@ -356,7 +355,7 @@ export function FrameDevtoolActivity(){
     </FrameDevtoolPopup>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolWrench [410] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolWrench [407] 
 export function FrameDevtoolWrench(){
   let {controls,page} = React.useContext(FrameDevtoolContext);
   let {current,setCurrent} = ui.useThemeGlobal();
@@ -410,7 +409,7 @@ export function FrameDevtoolWrench(){
     </FrameDevtoolPopup>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolInfo [468] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolInfo [465] 
 export function FrameDevtoolInfo(){
   let {api,controls,page} = React.useContext(FrameDevtoolContext);
   let dims = ui.useWindowDimensions();
@@ -444,7 +443,7 @@ export function FrameDevtoolInfo(){
     </T.XStack>);
 }
 
-// statsui.basic.layout.common.frame-devtool/frameDevtoolApi [517] 
+// statsui.basic.layout.common.frame-devtool/frameDevtoolApi [514] 
 export var frameDevtoolApi = {
   "queries":{
     "list_testusers":{
@@ -470,7 +469,7 @@ export var frameDevtoolApi = {
   }
 };
 
-// statsui.basic.layout.common.frame-devtool/useFrameDevtoolContext [531] 
+// statsui.basic.layout.common.frame-devtool/useFrameDevtoolContext [528] 
 export function useFrameDevtoolContext(){
   let toast = ui.useToastController();
   let [session,setSession] = sb.useListenSession();
@@ -483,7 +482,7 @@ export function useFrameDevtoolContext(){
   return {api,controls,debugContent,page,setDebugContent,setSharedWorker,sharedWorker};
 }
 
-// statsui.basic.layout.common.frame-devtool/useDevtoolInjection [561] 
+// statsui.basic.layout.common.frame-devtool/useDevtoolInjection [558] 
 export function useDevtoolInjection(content){
   let {setDebugContent} = React.useContext(FrameDevtoolContext);
   React.useEffect(function (){
@@ -494,7 +493,7 @@ export function useDevtoolInjection(content){
   },[]);
 }
 
-// statsui.basic.layout.common.frame-devtool/useDevtoolSharedWorker [572] 
+// statsui.basic.layout.common.frame-devtool/useDevtoolSharedWorker [569] 
 export function useDevtoolSharedWorker(resource){
   let context = React.useContext(FrameDevtoolContext);
   let setSharedWorker = context ? context["setSharedWorker"] : null;
@@ -509,7 +508,7 @@ export function useDevtoolSharedWorker(resource){
   },[setSharedWorker,resource]);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolScreen [588] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolScreen [585] 
 export function FrameDevtoolScreen(){
   let {controls,debugContent} = React.useContext(FrameDevtoolContext);
   if(!debugContent){
@@ -525,7 +524,7 @@ export function FrameDevtoolScreen(){
     </FrameDevtoolPopup>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolProvider [603] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolProvider [600] 
 export function FrameDevtoolProvider({children}){
   let context = useFrameDevtoolContext();
   gu.usePathContext(["devtool"],context);
@@ -548,7 +547,7 @@ export function FrameDevtoolProvider({children}){
     <FrameDevtoolContext.Provider value={context}>{children}</FrameDevtoolContext.Provider>);
 }
 
-// statsui.basic.layout.common.frame-devtool/FrameDevtoolPanel [630] 
+// statsui.basic.layout.common.frame-devtool/FrameDevtoolPanel [627] 
 export function FrameDevtoolPanel(){
   let context = React.useContext(FrameDevtoolContext);
   let {controls} = context;

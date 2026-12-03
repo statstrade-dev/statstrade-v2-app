@@ -1,0 +1,38 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createNewsroomBridge} from '../newsroom-bridge.mjs';import {validateTopicBundle} from '../topic-v2.mjs';import {readFileSync} from 'node:fs';
+const fixture=JSON.parse(readFileSync(new URL('../../../resources/newsroom/handoff-v1.valid.json',import.meta.url),'utf8'));
+const bundle={format:'statstrade.newsroom-topic',version:2,source_instance:fixture.source_instance,topic:{id:'topic',headline:'Reviewed public topic',summary:'Context',subjects:['Economy'],regions:['national']},revisions:[{question_id:'question',bundle:fixture}],blocked:[]};
+const env={SUPABASE_URL:'https://backend.example',SUPABASE_PUBLISHABLE_KEY:'public-key',NEWSROOM_CONNECTIONS:JSON.stringify([{id:'one',label:'Editorial',url:'https://newsroom.example/api/v1',keyEnv:'DESK_EXPORT_KEY'}]),DESK_EXPORT_KEY:'private-export-key'};
+const request=(operation,body={},auth=true)=>new Request('https://site.example/api/newsroom/'+operation,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer user-token'}:{})},body:JSON.stringify(body)});
+function setup({deny=false,source=bundle}={}){const calls=[];return {calls,handler:createNewsroomBridge({env,fetchImpl:async(url,options)=>{calls.push({url:String(url),options});if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'verified-user'});if(String(url).endsWith('/web_newsroom_topics')){if(deny)return Response.json({error:'denied'},{status:403});const body=JSON.parse(options.body);return Response.json(body.operation==='list'?{mapping:{},imports:[]}:{id:'draft',status:'draft'});}assert.equal(options.redirect,'error');return Response.json({result:source});}})}}
+test('anonymous and non-admin requests never reach the export service',async()=>{const a=setup();assert.equal((await a.handler(request('topics',{},false),'topics')).status,401);assert.equal(a.calls.length,0);const b=setup({deny:true});assert.equal((await b.handler(request('topics',{connection:'one'}),'topics')).status,403);assert.equal(b.calls.filter(c=>c.url.includes('newsroom.example')).length,0)});
+test('validated previews do not persist or expose server credentials',async()=>{const s=setup();const res=await s.handler(request('preview',{connection:'one',topic_id:'topic',actor_id:'spoofed'}),'preview');assert.equal(res.status,200);const body=await res.text();assert.ok(!body.includes(env.DESK_EXPORT_KEY));assert.equal(s.calls.filter(c=>c.url.endsWith('/web_newsroom_topics')).length,1);assert.equal(s.calls.find(c=>c.url.includes('newsroom.example')).options.headers.Authorization,'Bearer private-export-key')});
+test('import uses the verified actor and a server-fetched immutable snapshot',async()=>{const s=setup();const res=await s.handler(request('import',{connection:'one',topic_id:'topic',organization_id:'org',desk_id:'desk',edition_id:'edition',actor_id:'spoofed',bundle:{private_notes:'injected'}}),'import');assert.equal(res.status,200);const body=JSON.parse(s.calls.filter(c=>c.url.endsWith('/web_newsroom_topics')).at(-1).options.body);assert.equal(body.actor_id,'verified-user');assert.deepEqual(body.m.bundle,bundle)});
+test('malformed or private export content cannot reach import RPC',async()=>{const s=setup({source:{...bundle,private_notes:'secret'}});assert.equal((await s.handler(request('import',{connection:'one',topic_id:'topic'}),'import')).status,400);assert.equal(s.calls.filter(c=>c.url.endsWith('/web_newsroom_topics')).length,1)});
+test('duplicate questions and source mismatches are rejected',()=>{assert.throws(()=>validateTopicBundle({...bundle,revisions:[...bundle.revisions,...bundle.revisions]}));assert.throws(()=>validateTopicBundle({...bundle,source_instance:'wrong'}))});
+test('file preview validates the topic without an export connection or persistence',async()=>{const s=setup();const res=await s.handler(request('preview-file',{bundle}),'preview-file');assert.equal(res.status,200);assert.deepEqual(await res.json(),validateTopicBundle(bundle));assert.equal(s.calls.length,2);assert.ok(s.calls.every(c=>c.url.startsWith(env.SUPABASE_URL)));});
+test('file imports use verified identity and preserve database MFA enforcement',async()=>{const s=setup();const res=await s.handler(request('import-file',{bundle,actor_id:'spoofed',organization_id:'org',desk_id:'desk',edition_id:'edition'}),'import-file');assert.equal(res.status,200);const call=JSON.parse(s.calls.at(-1).options.body);assert.equal(call.actor_id,'verified-user');assert.equal(call.operation,'import');assert.deepEqual(call.m,{bundle:validateTopicBundle(bundle),organization_id:'org',desk_id:'desk',edition_id:'edition'});assert.equal(s.calls.at(-1).options.headers.Authorization,'Bearer user-token');});
+test('anonymous, non-admin, private backup and oversized file imports are rejected',async()=>{const a=setup();assert.equal((await a.handler(request('import-file',{bundle},false),'import-file')).status,401);assert.equal(a.calls.length,0);const b=setup({deny:true});assert.equal((await b.handler(request('import-file',{bundle}),'import-file')).status,403);assert.equal(b.calls.length,2);const c=setup();assert.equal((await c.handler(request('import-file',{bundle:{...bundle,private_notes:'secret'}}),'import-file')).status,400);assert.equal(c.calls.length,2);const d=setup();assert.equal((await d.handler(request('import-file',{bundle,padding:'x'.repeat(5010000)}),'import-file')).status,413);assert.equal(d.calls.length,2);});
+test('file import surfaces a database authenticator rejection without persisting elsewhere',async()=>{let calls=0;const handler=createNewsroomBridge({env,fetchImpl:async(url,options)=>{calls++;if(String(url).endsWith('/auth/v1/user'))return Response.json({id:'verified-user'});const body=JSON.parse(options.body);return body.operation==='list'?Response.json({mapping:{},imports:[]}):Response.json({message:'mfa required'},{status:403});}});const res=await handler(request('import-file',{bundle}),'import-file');assert.equal(res.status,403);assert.match((await res.json()).error,/authenticator/);assert.equal(calls,3);});
+
+test('Storyline import fetches the selected immutable revision from the configured desk', async () => {
+  const revision = '56eca25a-bc07-42a2-864d-863533dad828';
+  const snapshot = {format:'statstrade.newsroom-storyline',version:1,revision_id:revision,briefing:{title:'Care'}};
+  const calls = [];
+  const handler = createNewsroomBridge({env, fetchImpl:async (url, options) => {
+    const path = new URL(url).pathname;
+    if (path === '/auth/v1/user') return Response.json({id:'verified-user'});
+    if (path.endsWith('/web_newsroom_topics')) return Response.json({mapping:{},imports:[]});
+    calls.push(JSON.parse(options.body));
+    if (path === '/api/v1') return Response.json({result:snapshot});
+    assert.equal(options.headers.Authorization,'Bearer user-token');
+    return Response.json({status:'pending'});
+  }});
+  const input = {connection:'one',revision_id:revision,organization_id:'org',desk_id:'desk',edition_id:'edition',bundle:{injected:'draft'}};
+  assert.equal((await handler(request('storylines-preview',input),'storylines-preview')).status,200);
+  assert.equal(calls.length,1);
+  assert.equal((await handler(request('storylines-import',input),'storylines-import')).status,200);
+  assert.deepEqual(calls[1],{action:'statstrade.storylines.export',input:{revision_id:revision}});
+  assert.deepEqual(calls[2],{org_id:'org',operation:'import',m:{bundle:{...snapshot,source_instance:'one'},desk_id:'desk',edition_id:'edition'}});
+  assert.equal((await handler(request('storylines-import',{...input,revision_id:'3416fa85-d7a4-44d0-bd75-4644202fb818'}),'storylines-import')).status,400);
+  assert.equal(calls.length,4);
+});

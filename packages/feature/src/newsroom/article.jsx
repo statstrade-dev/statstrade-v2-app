@@ -2,7 +2,9 @@ import * as contract from '@statstrade/feature/newsroom/handoff-contract.js'
 
 import React from 'react'
 
-// statstrade-web.feature.newsroom.article/Article [7] 
+import * as cards from '@statstrade/feature/newsroom/cards.jsx'
+
+// statstrade-web.feature.newsroom.article/Article [8] 
 export function Article({article}){
   let blocks = contract.markdownBlocks(article["markdown"]);
   return (
@@ -15,8 +17,15 @@ export function Article({article}){
           "lineHeight":1.7
         }}>
       <h1>{article["headline"]}</h1>
-      <p>{article["standfirst"]}</p>
-      <p><small>{article["organization"] || "StatsTrade"}</small></p>
+      <p className="st-article-standfirst">{article["standfirst"]}</p>
+      <p><small>{article["organization"] || "Statstrade"}</small></p>
+      {article.published_at ? (
+        <p className="st-civic-meta">
+          <time dateTime={article.published_at}>
+            {"Published " + new Date(article.published_at).toLocaleDateString("en-AU",{"day":"numeric","month":"short","year":"numeric"})}
+          </time>
+        </p>) : null}
+      <cards.EditorialImage image={article.image}/>
       {blocks.map(function (block,index){
         return React.createElement(
           (block["kind"] == "heading") ? ("h" + Math.min(6,1 + block["level"])) : "p",
@@ -26,7 +35,7 @@ export function Article({article}){
       })}
       <h2>Sources</h2>
       <ol>
-        {article["sources"].map(function (source){
+        {(article["sources"] || []).map(function (source){
           let url = contract.safeUrl(source["url"]);
           return (
             <li key={source["id"]}>

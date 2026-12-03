@@ -399,7 +399,48 @@ vitest.it("persists local refresh tokens, invalidates query state, and publishes
   );
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-postgrest-value [525] 
+// statsui.edge.remote.util-supabase-test/test-browser-oauth-navigation [498] 
+vitest.describe("browser OAuth navigation",function (){
+  vitest.afterEach(async function (){
+    await sut.resetClients();
+    vitest.vi.unstubAllGlobals();
+  });
+  vitest.it("encodes the callback and scopes without making worker or fetch requests",async function (){
+    let fetch_spy = vitest.vi.fn();
+    vitest.vi.stubGlobal("fetch",fetch_spy);
+    let client = sut.getClient(
+      "oauth-test",
+      {"url":"https://auth.example/supabase/","key":"public"}
+    );
+    let callback = "https://statstrade.com.au/sign-in?returnTo=%2Fmanage%2Feditorial&from=github";
+    let result = await sut.signInWithOAuth(client,{
+      "provider":"github",
+      "options":{
+            "redirectTo":callback,
+            "scopes":"read:user user:email",
+            "skipBrowserRedirect":true
+          }
+    });
+    let url = new URL(result.data.url);
+    vitest.expect(result.error).toBeNull();
+    vitest.expect(url.origin).toBe("https://auth.example");
+    vitest.expect(url.pathname).toBe("/supabase/auth/v1/authorize");
+    vitest.expect(url.searchParams.get("provider")).toBe("github");
+    vitest.expect(url.searchParams.get("redirect_to")).toBe(callback);
+    vitest.expect(url.searchParams.get("scopes")).toBe("read:user user:email");
+    vitest.expect(fetch_spy).not.toHaveBeenCalled();
+  });
+  vitest.it("returns an explicit error for an invalid provider",async function (){
+    let result = await sut.signInWithOAuth(null,{
+      "provider":"github&provider=other",
+      "options":{"skipBrowserRedirect":true}
+    });
+    vitest.expect(result.data).toBeNull();
+    vitest.expect(result.error.message).toBe("Choose a valid sign-in provider.");
+  });
+});
+
+// statsui.edge.remote.util-supabase-test/test-util-postgrest-value [556] 
 vitest.describe("postgrestValue",function (){
   vitest.it("quotes in-list strings and represents null exactly",function (){
     vitest.expect(sut.postgrestValue(null)).toBe("null");
@@ -407,7 +448,7 @@ vitest.describe("postgrestValue",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-query-and-selection-contracts [538] 
+// statsui.edge.remote.util-supabase-test/test-util-query-and-selection-contracts [569] 
 vitest.describe("Supabase query helpers",function (){
   vitest.it("encodes filters, selection and route helpers exactly",function (){
     let params = new URLSearchParams(sut.buildQuery({
@@ -439,7 +480,7 @@ vitest.describe("Supabase query helpers",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-auth-href [575] 
+// statsui.edge.remote.util-supabase-test/test-util-auth-href [606] 
 vitest.describe("authHref",function (){
   vitest.it("joins routes with and without a configured prefix",function (){
     vitest.expect(sut.authHref("/auth","sign-in")).toBe("/auth/sign-in");
@@ -447,7 +488,7 @@ vitest.describe("authHref",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-auth-redirect [588] 
+// statsui.edge.remote.util-supabase-test/test-util-auth-redirect [619] 
 vitest.describe("authRedirectTo",function (){
   vitest.it("prefers site configuration and falls back to origin",function (){
     vitest.expect(
@@ -457,7 +498,7 @@ vitest.describe("authRedirectTo",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-local-store [621] 
+// statsui.edge.remote.util-supabase-test/test-util-local-store [652] 
 vitest.describe("getLocalStore",function (){
   vitest.afterEach(function (){
     vitest.vi.unstubAllGlobals();
@@ -473,7 +514,7 @@ vitest.describe("getLocalStore",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-subscribe-worker-auth-events [650] 
+// statsui.edge.remote.util-supabase-test/test-util-subscribe-worker-auth-events [681] 
 let subscribe_test_client = null;
 vitest.afterEach(async function (){
   if(subscribe_test_client){
@@ -501,7 +542,7 @@ vitest.it("subscribes once under the Web auth event topic",async function (){
   );
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-unsubscribe-worker-auth-events [680] 
+// statsui.edge.remote.util-supabase-test/test-util-unsubscribe-worker-auth-events [711] 
 let unsubscribe_test_client = null;
 vitest.afterEach(async function (){
   if(unsubscribe_test_client){
@@ -535,7 +576,7 @@ vitest.it("unsubscribes the stored room and makes teardown repeatable",async fun
   ).toBe(false);
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-public-url [760] 
+// statsui.edge.remote.util-supabase-test/test-util-public-url [791] 
 vitest.describe("getPublicUrl",function (){
   vitest.beforeEach(function (){
     vitest.vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","https://db.example");
@@ -550,7 +591,7 @@ vitest.describe("getPublicUrl",function (){
   });
 });
 
-// statsui.edge.remote.util-supabase-test/test-util-update-user [787] 
+// statsui.edge.remote.util-supabase-test/test-util-update-user [818] 
 vitest.afterEach(async function (){
   sut.markClientFailed(null,"default");
   await sut.resetClients();

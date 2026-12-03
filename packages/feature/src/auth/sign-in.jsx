@@ -4,17 +4,15 @@ import * as T from 'tamagui'
 
 import {Github} from '@tamagui/lucide-icons'
 
-import * as kd from '@statstrade/edge/lib/xt/lang/common-data.jsx'
-
 import * as ui_controls from '@statstrade/edge/ui-controls.jsx'
 
 import * as ui_router from '@statstrade/component/ui-router.jsx'
 
-import * as client_auth from '@statstrade/edge/remote/util-supabase.jsx'
-
 import * as ui_section from '@statstrade/component/ui-section.jsx'
 
 import * as common_auth from '@statstrade/group/common-auth-action.jsx'
+
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
 
 import * as ui from '@statstrade/component/ui-common.jsx'
 
@@ -26,10 +24,10 @@ import * as gu from '@statstrade/edge/global-ui.jsx'
 
 import * as logo_google from '@statstrade/component/logo/logo-google.jsx'
 
-// statstrade-web.feature.auth.sign-in/SignInContext [30] 
+// statstrade-web.feature.auth.sign-in/SignInContext [31] 
 export var SignInContext = React.createContext({});
 
-// statstrade-web.feature.auth.sign-in/SignInForm [33] 
+// statstrade-web.feature.auth.sign-in/SignInForm [34] 
 export function SignInForm(){
   let context = React.useContext(SignInContext);
   let {api,controls,forms} = context;
@@ -97,56 +95,52 @@ export function SignInForm(){
     </T.Form>);
 }
 
-// statstrade-web.feature.auth.sign-in/SignInScreenLogin [106] 
+// statstrade-web.feature.auth.sign-in/SignInScreenLogin [107] 
 export function SignInScreenLogin(){
   let context = React.useContext(SignInContext);
   let {api,controls,forms,pathPrefix} = context;
   let isBusy = api.mutations.sign_in.isPending || api.mutations.sign_in_oauth.isPending;
+  function startOAuth(provider){
+    controls.setCurrentError(null);
+    api.mutations.sign_in_oauth.mutateAsync({
+      "provider":provider,
+      "options":{"redirectTo":journey.callbackUrl(pathPrefix)}
+    }).then(function (result){
+      if(result.error){
+        controls.setCurrentError(result.error);
+      }
+    }).catch(function (error){
+      controls.setCurrentError(error);
+    });
+  }
   return (
     <React.Fragment>
-      <ui_section.MinHeader
-        paragraphProps={{"className":"st-auth-caption"}}
-        title={ui.t("Sign in to Statstrade")}
-        paragraph={ui.t("Welcome. Please enter your details.")}/>
-      <T.XStack gap="$4" flexWrap="wrap">
-        <ui.ButtonOutlined
-          flex={1}
-          className="st-secondary-button"
-          aria-label="Continue with Google"
-          tooltip="Google Sign In"
-          icon={logo_google.LogoGoogle}
+      <header className="st-sign-in-heading">
+        <p className="st-section-label">Your Statstrade account</p>
+        <h2>{context.heading || "Sign in"}</h2>
+        <p className="st-auth-caption">
+          {context.description || "Welcome back. Sign in to join the conversation."}
+        </p>
+      </header>
+      <div className="st-auth-providers">
+        <button
+          type="button"
+          className="st-auth-provider"
           disabled={isBusy}
-          onPress={function (){
-              api.mutations.sign_in_oauth.mutateAsync({
-                "provider":"google",
-                "options":{
-                      "redirectTo":client_auth.authRedirectTo(process.env.NEXT_PUBLIC_SITE_URL,window.location.origin)
-                    }
-              });
-            }}>Continue with Google
-        </ui.ButtonOutlined>
-        <ui.ButtonOutlined
-          flex={1}
-          className="st-secondary-button"
-          aria-label="Continue with GitHub"
-          tooltip="Github Sign In"
-          icon={Github}
+          onClick={function (){
+              startOAuth("google");
+            }}><logo_google.LogoGoogle/><span>Continue with Google</span>
+        </button>
+        <button
+          type="button"
+          className="st-auth-provider"
           disabled={isBusy}
-          onPress={function (){
-              api.mutations.sign_in_oauth.mutateAsync({
-                "provider":"github",
-                "options":{
-                      "redirectTo":client_auth.authRedirectTo(process.env.NEXT_PUBLIC_SITE_URL,window.location.origin)
-                    }
-              });
-            }}>Continue with GitHub
-        </ui.ButtonOutlined>
-      </T.XStack>
-      <ui.HorizontalText
-        text={ui.t("OR")}
-        marginVertical="$4"
-        marginBottom="$2"
-        borderColor="$color1"/>
+          onClick={function (){
+              startOAuth("github");
+            }}><Github size={18}/><span>Continue with GitHub</span>
+        </button>
+      </div>
+      <div className="st-auth-divider"><span>or use your email</span></div>
       <T.YStack flex={1} gap="$3">
         <ui_form.FormError error={controls.currentError}/>
         <SignInForm/>
@@ -155,14 +149,14 @@ export function SignInScreenLogin(){
           <span className="st-auth-link" style={{"display":"contents"}}>
             <ui.ButtonLink
               className="st-auth-link"
-              href={client_auth.authHref(pathPrefix,"forgot-password")}>{ui.t("Forgot Password")}
+              href={journey.authHref(pathPrefix,"forgot-password")}>{ui.t("Forgot Password")}
             </ui.ButtonLink>
           </span>
           <T.View flex={1}/>
           <span className="st-auth-link" style={{"display":"contents"}}>
             <ui.ButtonLink
               className="st-auth-link"
-              href={client_auth.authHref(pathPrefix,"new-account")}>{ui.t("New Account")}
+              href={journey.authHref(pathPrefix,"new-account")}>{ui.t("New Account")}
             </ui.ButtonLink>
           </span>
         </T.XStack>
@@ -170,19 +164,19 @@ export function SignInScreenLogin(){
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.sign-in/SignInScreenSuccess [183] 
+// statstrade-web.feature.auth.sign-in/SignInScreenSuccess [161] 
 export function SignInScreenSuccess(){
   let router = ui_router.useRouter();
   let context = React.useContext(SignInContext);
   let {controls,forms} = context;
   React.useEffect(function (){
-    new Promise(function (resolve){
-      setTimeout(resolve,500);
-    }).then(function (){
-      if(kd.not_emptyp(controls.currentRedirect)){
-        router.replace(controls.currentRedirect);
-      }
-    });
+    let target = journey.storedTarget();
+    let timer = setTimeout(function (){
+      router.replace(target);
+    },500);
+    return function (){
+      clearTimeout(timer);
+    };
   },[]);
   return (
     <React.Fragment>
@@ -197,21 +191,21 @@ export function SignInScreenSuccess(){
             <span className="st-auth-link" style={{"display":"contents"}}><ui.ButtonLink href="/">{ui.t("Go Home")}</ui.ButtonLink></span>)}
         right={(
             <span className="st-auth-link" style={{"display":"contents"}}>
-              <ui.ButtonLink href="/account">{ui.t("Go to Account")}</ui.ButtonLink>
+              <ui.ButtonLink href="/account/profile">{ui.t("Go to Account")}</ui.ButtonLink>
             </span>)}/>
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.sign-in/SignInScreenMain [218] 
+// statstrade-web.feature.auth.sign-in/SignInScreenMain [195] 
 export function SignInScreenMain(){
   let context = React.useContext(SignInContext);
   let {controls} = context;
   let Component = (null == ({"success":SignInScreenSuccess})[[controls.currentStage]]) ? SignInScreenLogin : ({"success":SignInScreenSuccess})[[controls.currentStage]];
   return (
-    <section className="st-auth-panel"><Component/></section>);
+    <section className="st-auth-panel st-sign-in-panel"><Component/></section>);
 }
 
-// statstrade-web.feature.auth.sign-in/SignInScreen [231] 
+// statstrade-web.feature.auth.sign-in/SignInScreen [208] 
 export function SignInScreen(props){
   let ctx = common_auth.useSignInContext(props);
   let controls = ui_controls.useControls([
@@ -223,7 +217,12 @@ export function SignInScreen(props){
     ],
     ["isVerified",false]
   ]);
-  let context = props.context || Object.assign(ctx,{"controls":controls,"pathPrefix":props.pathPrefix});
+  let context = props.context || Object.assign(ctx,{
+    "controls":controls,
+    "pathPrefix":props.pathPrefix,
+    "heading":props.heading,
+    "description":props.description
+  });
   gu.usePathContext(["sign_in"],context);
   return (
     <SignInContext.Provider value={context}><SignInScreenMain/></SignInContext.Provider>);

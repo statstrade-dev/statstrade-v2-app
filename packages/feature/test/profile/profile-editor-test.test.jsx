@@ -1,16 +1,16 @@
-import * as vitest from 'vitest'
-
-import * as pageApi from '@statstrade/edge/substrate/page-api.jsx'
-
-import React from 'react'
-
-import * as clientAuth from '@statstrade/edge/remote/util-supabase.jsx'
-
 import {renderToStaticMarkup} from 'react-dom/server'
 
 import {TamaguiProvider,createTamagui} from 'tamagui'
 
 import {defaultConfig} from '@tamagui/config/v4'
+
+import React from 'react'
+
+import * as vitest from 'vitest'
+
+import * as pageApi from '@statstrade/edge/substrate/page-api.jsx'
+
+import * as clientAuth from '@statstrade/edge/remote/util-supabase.jsx'
 
 import * as editor from '@statstrade/feature/profile/profile-editor.jsx'
 
@@ -34,10 +34,12 @@ vitest.describe("profile-values",function (){
       "dob":"",
       "bio":"",
       "city":"Melbourne",
+      "detail":{},
       "gender":"",
       "country_code":"",
       "gender_text":"",
       "pronouns":"they/them",
+      "display_name":"",
       "last_name":"",
       "first_name":"",
       "language":"EN"
@@ -45,7 +47,7 @@ vitest.describe("profile-values",function (){
   });
 });
 
-// statstrade-web.feature.profile.profile-editor-test/test-public-profile-payload [43] 
+// statstrade-web.feature.profile.profile-editor-test/test-public-profile-payload [45] 
 vitest.describe("public-profile-payload",function (){
   vitest.it("trims names and canonicalizes handle and country",function (){
     let values = {
@@ -74,7 +76,7 @@ vitest.describe("public-profile-payload",function (){
   });
 });
 
-// statstrade-web.feature.profile.profile-editor-test/test-secret-profile-payload [69] 
+// statstrade-web.feature.profile.profile-editor-test/test-secret-profile-payload [71] 
 vitest.describe("secret-profile-payload",function (){
   vitest.it("trims fields and canonicalizes the language code",function (){
     vitest.expect(editor.secret_profile_payload({
@@ -101,7 +103,7 @@ vitest.describe("secret-profile-payload",function (){
   });
 });
 
-// statstrade-web.feature.profile.profile-editor-test/test-profile-field-render [96] 
+// statstrade-web.feature.profile.profile-editor-test/test-profile-field-render [98] 
 vitest.describe("ProfileField",function (){
   vitest.it("renders the label and current value",function (){
     let modelSpy = vitest.vi.spyOn(pageApi,"usePageApi");
@@ -119,7 +121,7 @@ vitest.describe("ProfileField",function (){
   });
 });
 
-// statstrade-web.feature.profile.profile-editor-test/test-profile-editor-signed-out [114] 
+// statstrade-web.feature.profile.profile-editor-test/test-profile-editor-signed-out [116] 
 vitest.describe("ProfileEditor",function (){
   vitest.afterEach(function (){
     vitest.vi.restoreAllMocks();

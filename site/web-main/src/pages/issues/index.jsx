@@ -7,6 +7,6 @@ export function Page(){
 }
 
 // statstrade-web.page.issues.index/page-model-key [6] 
-Page["pageModelKey"] = "/issues";
+Page["pageModelKey"] = "/research";
 
 export default Page

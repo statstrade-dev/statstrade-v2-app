@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 // statstrade-web.page.about.pricing/Page [5] 
 export function Page(){
   return (
@@ -18,7 +20,7 @@ export function Page(){
       <p>
         Choose a clearly resolvable question, review the evidence and track its outcome. Your spending bank and rewards remain private.
       </p>
-      <a className="st-primary-button" href="/issues">Explore Australian issues</a>
+      <Link className="st-primary-button" href="/research">Explore Australian issues</Link>
     </section>);
 }
 

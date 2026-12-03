@@ -1,10 +1,26 @@
+import * as router from 'next/router'
+
 import Link from 'next/link'
 
 import React from 'react'
 
+import * as topic_card from '@statstrade/feature/civic/topic-card.jsx'
+
+import * as loading from '@statstrade/feature/visual/loading.jsx'
+
+import * as coverage from '@statstrade/feature/civic/coverage-filters.jsx'
+
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
+
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
-// statstrade-web.feature.civic.pages/Regions [3] 
+import * as discussion from '@statstrade/feature/civic/discussion.jsx'
+
+import * as source_library from '@statstrade/feature/civic/source-library.jsx'
+
+import * as artwork from '@statstrade/feature/newsroom/cards.jsx'
+
+// statstrade-web.feature.civic.pages/Regions [5] 
 export var Regions = [
   {"id":"national","title":"National"},
   {"id":"NSW","title":"New South Wales"},
@@ -19,7 +35,7 @@ export var Regions = [
   {"id":"Waverley","title":"Waverley Council, NSW"}
 ];
 
-// statstrade-web.feature.civic.pages/dateLabel [4] 
+// statstrade-web.feature.civic.pages/dateLabel [6] 
 export function dateLabel(value){
   if((null == value) || (value == "")){
     return "Not yet set";
@@ -36,7 +52,7 @@ export function dateLabel(value){
   });
 }
 
-// statstrade-web.feature.civic.pages/Sources [9] 
+// statstrade-web.feature.civic.pages/Sources [11] 
 export function Sources({rows}){
   return (
     <ul className="st-civic-sources">
@@ -44,59 +60,31 @@ export function Sources({rows}){
         return (
           <li key={index}>
             <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title || source.url} ↗</a>
+            {source.summary ? (
+              <p>{source.summary}</p>) : null}
           </li>);
       })}
     </ul>);
 }
 
-// statstrade-web.feature.civic.pages/ForecastCard [12] 
+// statstrade-web.feature.civic.pages/resolutionLabel [14] 
+export function resolutionLabel(value){
+  return topic_card.resolutionLabel(value);
+}
+
+// statstrade-web.feature.civic.pages/ForecastCard [16] 
 export function ForecastCard({row}){
   return (
-    <article className="st-civic-forecast">
-      <div>
-        <span className="st-badge">{row.status}</span>
-        <Link href={"/issues/" + row.issue_id} prefetch={false}>{row.issue_title}</Link>
-      </div>
-      <h3>
-        <Link href={"/questions/" + row.id} prefetch={false}>{row.title}</Link>
-      </h3>
-      <p>
-        {"Closes " + dateLabel(row.closes_at) + " · Expected resolution " + dateLabel(row.resolution_estimate)}
-      </p>
-      {(row.status == "resolved") ? (
-        <p>{"Outcome: " + (row.result || "Awaiting published result")}</p>) : null}
-      <Link
-        href={"/questions/" + row.id}
-        className="st-civic-text-link"
-        prefetch={false}>
-        {(row.status == "open") ? "Make a forecast →" : "View forecast and outcome →"}
-      </Link>
-    </article>);
+    <topic_card.TopicCard row={row} issue={false}/>);
 }
 
-// statstrade-web.feature.civic.pages/IssueCard [19] 
+// statstrade-web.feature.civic.pages/IssueCard [18] 
 export function IssueCard({row,featured}){
   return (
-    <article
-      className={"st-civic-issue-card" + (featured ? " st-civic-issue-card--lead" : "")}>
-      <p className="st-kicker">{(row.subjects || []).join(" / ")}</p>
-      <h2>
-        <Link href={"/issues/" + row.id} prefetch={false}>{row.title}</Link>
-      </h2>
-      <p>{row.summary}</p>
-      <div className="st-civic-meta">
-        <span>{(row.regions || []).join(" · ")}</span>
-        <span>{"Updated " + dateLabel(row.updated_at)}</span>
-      </div>
-      <Link
-        className="st-civic-text-link"
-        href={"/issues/" + row.id}
-        prefetch={false}>Understand the issue →
-      </Link>
-    </article>);
+    <topic_card.TopicCard row={row} issue={true} featured={featured}/>);
 }
 
-// statstrade-web.feature.civic.pages/Pagination [25] 
+// statstrade-web.feature.civic.pages/Pagination [20] 
 export function Pagination({api}){
   let offset = Number((api.data.pagination && api.data.pagination.offset) || 0);
   let limit = Number((api.data.pagination && api.data.pagination.limit) || 20);
@@ -136,12 +124,12 @@ export function Pagination({api}){
     </div>);
 }
 
-// statstrade-web.feature.civic.pages/Status [34] 
+// statstrade-web.feature.civic.pages/Status [29] 
 export function Status({api}){
   return (
     <React.Fragment>
       {(api.owner.status == "loading") ? (
-        <p role="status" className="st-muted-copy">Loading…</p>) : null}
+        <loading.LoadingBar/>) : null}
       {api.error ? (
         <div role="alert" className="st-notice">
           {api.error}
@@ -150,7 +138,7 @@ export function Status({api}){
     </React.Fragment>);
 }
 
-// statstrade-web.feature.civic.pages/BrowsePagination [38] 
+// statstrade-web.feature.civic.pages/BrowsePagination [33] 
 export function BrowsePagination({api,filters,setFilters}){
   let more = (api.data.questions || api.data.issues || []).length >= 20;
   if((filters.offset == 0) && !more){
@@ -180,9 +168,10 @@ export function BrowsePagination({api,filters,setFilters}){
     </div>);
 }
 
-// statstrade-web.feature.civic.pages/Browse [45] 
+// statstrade-web.feature.civic.pages/Browse [40] 
 export function Browse({mode}){
   let api = page_api.usePageApi(mode);
+  let route = router.useRouter();
   let [filters,setFilters] = React.useState({
     "q":"",
     "region":"",
@@ -191,6 +180,20 @@ export function Browse({mode}){
     "sort":"closing",
     "offset":0
   });
+  React.useEffect(function (){
+    if(route.isReady){
+      let next = Object.assign({},coverage.queryFor(route.query),{
+        "q":route.query.q || "",
+        "region":route.query.region || "",
+        "subject":route.query.subject || "",
+        "status":route.query.status || "open",
+        "sort":route.query.sort || "closing",
+        "offset":0
+      });
+      setFilters(next);
+      api.setInput(next);
+    }
+  },[route.isReady,route.asPath]);
   let today = mode == "today";
   let forecasts = mode == "forecasts";
   let issues = api.data.issues || [];
@@ -202,96 +205,12 @@ export function Browse({mode}){
   }
   return (
     <section className="st-page st-civic-page">
-      <header className="st-civic-heading">
-        <p className="st-kicker">Australian public affairs</p>
-        <h1>
-          {today ? "Understand what’s happening." : (forecasts ? "What happens next?" : "Explore the issues.")}
-        </h1>
-        <p>
-          {today ? "Briefings, evidence and perspectives on the issues shaping Australia." : (forecasts ? "Make a clear forecast. Follow the evidence. See how it resolves." : "Find the context, hear different perspectives and consider what comes next.")}
-        </p>
-      </header>
-      {today ? null : (
-        <form
-          className="st-civic-filters"
-          onSubmit={function (event){
-              event.preventDefault();
-              api.setInput(filters);
-            }}>
-          <label>
-            Search
-            <input
-              type="search"
-              value={filters.q}
-              onChange={function (e){
-                  change("q",e.target.value);
-                }}/>
-          </label>
-          <label>
-            Subject
-            <select
-              aria-label="Subject"
-              value={filters.subject}
-              onChange={function (e){
-                  change("subject",e.target.value);
-                }}>
-              <option value="">All subjects</option>
-              {(api.data.subjects || []).map(function (subject){
-                return (
-                  <option key={subject} value={subject}>{subject}</option>);
-              })}
-            </select>
-          </label>
-          <label>
-            Region
-            <select
-              aria-label="Region"
-              value={filters.region}
-              onChange={function (e){
-                  change("region",e.target.value);
-                }}>
-              <option value="">All Australia</option>
-              {Regions.map(function (region){
-                return (
-                  <option key={region.id} value={region.id}>{region.title}</option>);
-              })}
-            </select>
-          </label>
-          {forecasts ? (
-            <React.Fragment>
-              <label>
-                Status
-                <select
-                  aria-label="Status"
-                  value={filters.status}
-                  onChange={function (e){
-                      change("status",e.target.value);
-                    }}>
-                  <option value="open">Open</option>
-                  <option value="closed">Closed</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="all">All forecasts</option>
-                </select>
-              </label>
-              <label>
-                Sort by
-                <select
-                  aria-label="Sort by"
-                  value={filters.sort}
-                  onChange={function (e){
-                      change("sort",e.target.value);
-                    }}>
-                  <option value="closing">Closing date</option>
-                  <option value="resolution">Resolution date</option>
-                </select>
-              </label>
-            </React.Fragment>) : null}
-          <button
-            className="st-primary-button"
-            type="submit"
-            disabled={api.busy}>Apply filters
-          </button>
-        </form>)}
+      <h1 className="st-sr-only">{forecasts ? "Forecasts" : "Research"}</h1>
+      <coverage.CoverageFilters/>
+      {(mode == "issues") ? (
+        <p className="st-muted-copy">
+          Storylines bring together forecasting topics, published evidence and findings about a developing story.
+        </p>) : null}
       <Status api={api}/>
       {issues.some(function (row){
         return row.example;
@@ -316,13 +235,13 @@ export function Browse({mode}){
                   <IssueCard key={row.id} row={row} featured={today && (index == 0)}/>);
               })}
               {(issues.length == 0) ? (
-                <p>No published issues match these filters.</p>) : null}
+                <p>No published storylines match these filters.</p>) : null}
             </div>)}
           {today ? (
             <section className="st-civic-section" id="latest">
               <div className="st-civic-section-heading">
                 <h2>Closing soon</h2>
-                <Link href="/forecasts" prefetch={false}>All forecasts →</Link>
+                <Link href="/topics" prefetch={false}>All forecasts →</Link>
               </div>
               <div className="st-civic-forecast-grid">
                 {(api.data.closing || []).map(function (row){
@@ -339,7 +258,7 @@ export function Browse({mode}){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/ReasoningForm [82] 
+// statstrade-web.feature.civic.pages/ReasoningForm [72] 
 export function ReasoningForm({api,issueId,questions,existing,parent,onDone}){
   let [argument,setArgument] = React.useState(
     (existing && existing.content && existing.content.argument) || ""
@@ -428,7 +347,7 @@ export function ReasoningForm({api,issueId,questions,existing,parent,onDone}){
             onChange={function (e){
                 setQuestion(e.target.value);
               }}>
-            <option value="">The broader issue</option>
+            <option value="">The broader storyline</option>
             {(questions || []).map(function (q){
               return (
                 <option key={q.id} value={q.id}>{q.title}</option>);
@@ -452,22 +371,49 @@ export function ReasoningForm({api,issueId,questions,existing,parent,onDone}){
     </form>);
 }
 
-// statstrade-web.feature.civic.pages/Issue [101] 
-export function Issue(){
+// statstrade-web.feature.civic.pages/Issue [91] 
+export function Issue({section}){
   let api = page_api.usePageApi("issue");
   let context = React.useContext(page_api.PageContext);
   let item = api.data.issue;
+  let path = "/research/" + ((item && (item.shortcode || item.id)) || "");
+  let route = router.useRouter();
+  React.useEffect(function (){
+    if(item && item.shortcode){
+      let url = new URL(route.asPath,window.location.origin);
+      let legacySections = {
+        "#storyline-research":"read",
+        "#storyline-chronology":"timeline",
+        "#next":"topics",
+        "#sources":"sources"
+      };
+      let legacySection = !section && Object.prototype.hasOwnProperty.call(legacySections,url.hash) && legacySections[url.hash];
+      if(legacySection || (route.query.issue_id == item.id) || (route.query.issue_id == item.legacy_shortcode)){
+        let nextSection = section || legacySection;
+        url.pathname = ("/research/" + item.shortcode + (nextSection ? ("/" + nextSection) : ""));
+        route.replace(
+          url.pathname + url.search + (legacySection ? "" : url.hash),
+          null,
+          {"shallow":!legacySection}
+        );
+      }
+    }
+  },[
+    item && item.id,
+    item && item.shortcode,
+    route.query.issue_id,
+    section
+  ]);
   let [form,setForm] = React.useState(null);
   let [notice,setNotice] = React.useState(null);
   let [error,setError] = React.useState(null);
   let [report,setReport] = React.useState(null);
   let [reason,setReason] = React.useState("");
   return (
-    <section className="st-page st-civic-page">
+    <section className="st-page st-civic-page st-storyline-published">
       <Status api={api}/>
       {item ? (
         <React.Fragment>
-          <Link href="/issues" className="st-civic-back" prefetch={false}>← All issues</Link>
           <header className="st-civic-heading">
             <p className="st-kicker">{item.subjects.join(" / ")}</p>
             <h1>{item.title}</h1>
@@ -476,13 +422,26 @@ export function Issue(){
             </p>
             {item.example ? (
               <p className="st-civic-example">
-                Local example issue · forecasts use sourced resolution criteria.
+                Local example storyline · forecasts use sourced resolution criteria.
               </p>) : null}
           </header>
-          <nav className="st-civic-tabs" aria-label="Issue sections">
-            <a href="#briefing">Briefing</a>
-            <a href="#perspectives">Perspectives</a>
-            <a href="#next">What happens next</a>
+          <artwork.EditorialImage image={item.image}/>
+          <nav className="st-civic-tabs" aria-label="Storyline sections">
+            {[
+              ["","Overview"],
+              ["read","Research"],
+              ["timeline","Timeline"],
+              ["topics","Topics"],
+              ["sources","Sources"]
+            ].map(function ([key,label]){
+              return (
+                <Link
+                  key={key}
+                  href={coverage.browseLink(path + (key ? ("/" + key) : ""),route.query.returnTo)}
+                  prefetch={false}
+                  aria-current={(key == (section || "")) ? "page" : null}>{label}
+                </Link>);
+            })}
           </nav>
           {context.actor ? (
             <button
@@ -492,28 +451,87 @@ export function Issue(){
                   api.mutations.follow_issue.mutateAsync({"issue_id":item.id,"enabled":!api.data.following}).catch(function (e){
                     setError(e.message);
                   });
-                }}>{api.data.following ? "Unfollow issue" : "Follow issue"}
+                }}>
+              {api.data.following ? "Unfollow storyline" : "Follow storyline"}
             </button>) : (
-            <Link href="/sign-in" prefetch={false}>Sign in to follow or contribute</Link>)}
+            <Link
+              href={journey.signInHref(
+                  ((typeof window) == "undefined") ? "/" : (window.location.pathname + window.location.search + window.location.hash)
+                )}
+              prefetch={false}>Sign in to follow or contribute
+            </Link>)}
           {error ? (
             <p role="alert">{error}</p>) : null}
           {notice ? (
             <p role="status">{notice}</p>) : null}
-          <section className="st-civic-section st-civic-briefing" id="briefing">
-            <p className="st-kicker">01 / Briefing</p>
-            <h2>The issue at a glance</h2>
-            <div className="st-civic-brief-grid">
-              <article><h3>What’s happening</h3><p>{item.summary}</p></article>
-              <article><h3>Why it matters</h3><p>{item.importance}</p></article>
-              <article><h3>What remains uncertain</h3><p>{item.uncertainty}</p></article>
+          <section
+            className="st-civic-section st-civic-briefing"
+            id="briefing"
+            hidden={Boolean(section)}>
+            <div
+              className={"st-storyline-home__lead" + (((api.data.questions || []).length > 0) ? " has-topics" : "")}>
+              <div>
+                <h2>At a glance</h2>
+                <h3>What’s happening</h3>
+                <p>{item.summary}</p>
+                <h3>Why it matters</h3>
+                <p>{item.importance}</p>
+                <h3>What remains uncertain</h3>
+                <p>{item.uncertainty}</p>
+              </div>
+              {((api.data.questions || []).length > 0) ? (
+                <aside>
+                  <h3>Related Topics</h3>
+                  <ul>
+                    {api.data.questions.map(function (q){
+                      return (
+                        <li key={q.id}>
+                          <Link href={"/topics/" + (q.shortcode || q.id)} prefetch={false}>{q.title}</Link>
+                        </li>);
+                    })}
+                  </ul>
+                  <Link href={path + "/topics"}>All linked forecasts</Link>
+                </aside>) : null}
             </div>
-            <h3>Sources</h3>
-            <Sources rows={item.sources}/>
+            <source_library.IssueContext issueId={item.id} section="overview"/>
           </section>
-          <section className="st-civic-section" id="perspectives">
-            <p className="st-kicker">02 / Perspectives</p>
-            <h2>Evidence and reasoning</h2>
-            {(item.perspectives || []).map(function (voice,index){
+          {["read","timeline"].includes(section) ? (
+            <source_library.IssueContext issueId={item.id} section={section}/>) : null}
+          {(section == "sources") ? (
+            <source_library.SourceLibrary
+              issueId={item.id}
+              fallback={((item.sources || []).length > 0) ? (
+                  <section id="sources" className="st-civic-section"><h3>Sources</h3><Sources rows={item.sources}/></section>) : null}/>) : null}
+          <section
+            className="st-civic-section"
+            id="next"
+            hidden={!(section == "topics")}>
+            <p className="st-kicker">02 / What happens next</p>
+            <h2>Forecasting topics</h2>
+            <p>
+              Each topic asks a measurable question that helps explain this Storyline.
+            </p>
+            <div className="st-civic-forecast-grid">
+              {(api.data.questions || []).map(function (q){
+                return (
+                  <ForecastCard row={q} key={q.id}/>);
+              })}
+            </div>
+            {((api.data.questions || []).length == 0) ? (
+              <p>No forecasting topics are linked to this Storyline yet.</p>) : null}
+          </section>
+          <section
+            className="st-civic-section"
+            id="perspectives"
+            hidden={Boolean(section)}>
+            <h2>Perspectives</h2>
+            <p>
+              Compare arguments about the Storyline and reply with evidence.
+            </p>
+            <discussion.Discussion issueId={item.id} perspectives={true}/>
+            {(item.perspectives || []).filter(function (voice){
+              return !voice.topic_id;
+            }).map(function (voice,index){
               return (
                 <article className="st-civic-reasoning" key={index}>
                   <p className="st-kicker">Selected perspective</p>
@@ -555,7 +573,7 @@ export function Issue(){
                   </p>
                   <Sources rows={entry.content.sources}/>
                   {entry.question_id ? (
-                    <Link href={"/questions/" + entry.question_id} prefetch={false}>Related forecast →</Link>) : null}
+                    <Link href={"/topics/" + entry.question_id} prefetch={false}>Related forecast →</Link>) : null}
                   {context.actor ? (
                     <div className="st-cluster">
                       {entry.parent_id ? null : (
@@ -652,62 +670,139 @@ export function Issue(){
               </aside>) : null}
             <Pagination api={api}/>
           </section>
-          <section className="st-civic-section" id="next">
-            <p className="st-kicker">03 / What happens next</p>
-            <h2>Make a forecast</h2>
-            <div className="st-civic-forecast-grid">
-              {(api.data.questions || []).map(function (q){
-                return (
-                  <ForecastCard row={q} key={q.id}/>);
-              })}
-            </div>
-            {((api.data.questions || []).length == 0) ? (
-              <p>No forecasts are linked to this issue yet.</p>) : null}
-          </section>
         </React.Fragment>) : ((api.owner.status == "ready") ? (
         <div>
-          <h1>Issue unavailable</h1>
-          <p>This issue has not been published or has been withdrawn.</p>
+          <h1>Storyline unavailable</h1>
+          <p>
+            This storyline has not been published or has been withdrawn.
+          </p>
         </div>) : null)}
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/QuestionContext [153] 
+// statstrade-web.feature.civic.pages/QuestionContext [172] 
 export function QuestionContext(){
   let api = page_api.usePageApi("question-context");
   let issues = api.data.issues || [];
   return (issues.length > 0) ? (
     <nav
       className="st-civic-question-context"
-      aria-label="Related issues">
+      aria-label="Related storylines">
       {issues.map(function (issue){
         return (
-          <Link href={"/issues/" + issue.id} key={issue.id} prefetch={false}>{"← " + issue.title}</Link>);
+          <Link
+            href={"/research/" + (issue.shortcode || issue.id)}
+            key={issue.id}
+            prefetch={false}>{"← " + issue.title}
+          </Link>);
       })}
     </nav>) : null;
 }
 
-// statstrade-web.feature.civic.pages/statusLabel [158] 
+// statstrade-web.feature.civic.pages/QuestionRelated [177] 
+export function QuestionRelated(){
+  let api = page_api.usePageApi("question-context");
+  let issues = api.data.issues || [];
+  let articles = api.data.articles || [];
+  return (
+    <section
+      className="st-panel st-user-market-panel st-evidence-panel"
+      aria-label="Related">
+      <header className="st-user-call-section-heading">
+        <div>
+          <p className="st-section-label">Context and reading</p>
+          <h2>Storylines</h2>
+        </div>
+      </header>
+      <Status api={api}/>
+      {((api.owner.status == "ready") && (issues.length == 0) && (articles.length == 0)) ? (
+        <p className="st-muted-copy">No related storylines or articles yet.</p>) : null}
+      {issues.map(function (issue){
+        return (
+          <article key={issue.id} className="st-civic-reasoning">
+            <h3>
+              <Link
+                href={"/research/" + (issue.shortcode || issue.id)}
+                prefetch={false}>{issue.title}
+              </Link>
+            </h3>
+            <p>{issue.summary}</p>
+            {issue.importance ? (
+              <p><strong>Why it matters: </strong>{issue.importance}</p>) : null}
+            {issue.uncertainty ? (
+              <p>
+                <strong>What remains uncertain: </strong>
+                {issue.uncertainty}
+              </p>) : null}
+            <Link
+              href={"/research/" + (issue.shortcode || issue.id)}
+              prefetch={false}
+              className="st-civic-text-link">Explore the storyline and discussion →
+            </Link>
+          </article>);
+      })}
+      {(articles.length > 0) ? (
+        <div>
+          <h3>Related articles</h3>
+          {articles.map(function (article){
+            return (
+              <article className="st-civic-reasoning" key={article.id}>
+                <h4>
+                  <Link href={"/newsroom/" + article.id} prefetch={false}>{article.headline}</Link>
+                </h4>
+                <p>{article.standfirst}</p>
+              </article>);
+          })}
+        </div>) : null}
+    </section>);
+}
+
+// statstrade-web.feature.civic.pages/QuestionSources [194] 
+export function QuestionSources(){
+  let route = router.useRouter();
+  let api = page_api.usePageApi("question-context");
+  let issues = api.data.issues || [];
+  return (
+    <section
+      className="st-panel st-user-market-panel st-evidence-panel"
+      aria-label="Sources">
+      <header className="st-user-call-section-heading"><h2>Sources</h2></header>
+      <Status api={api}/>
+      {route.query.topic_id ? (
+        <source_library.SourceLibrary
+          topicId={route.query.topic_id}
+          fallback={(
+              <div id="sources">
+                {issues.map(function (issue){
+                  return (
+                    <Sources key={issue.id} rows={issue.sources}/>);
+                })}
+              </div>)}/>) : null}
+    </section>);
+}
+
+// statstrade-web.feature.civic.pages/statusLabel [203] 
 export function statusLabel(status){
   return ["subscription","vesting","trading"].includes(status) ? "open" : ((status == "discarded") ? "void" : status);
 }
 
-// statstrade-web.feature.civic.pages/Activity [160] 
-export function Activity(){
-  let api = page_api.usePageApi("activity");
+// statstrade-web.feature.civic.pages/ActivityContent [205] 
+export function ActivityContent({api}){
   return (
     <section className="st-page st-civic-page">
       <header className="st-civic-heading">
         <p className="st-kicker">Your record</p>
         <h1>My activity</h1>
         <p>
-          Followed issues, your reasoning and the forecasts you have made.
+          Followed storylines, your reasoning and the forecasts you have made.
         </p>
-        <Link href="/profile" prefetch={false}>Edit profile →</Link>
+        <Link href="/account/profile" prefetch={false}>Edit profile →</Link>
       </header>
       <Status api={api}/>
       <section className="st-civic-section">
         <h2>Following</h2>
+        {((api.data.followed || []).length == 0) ? (
+          <p>Follow a storyline to keep its context close at hand.</p>) : null}
         <div className="st-civic-issue-grid">
           {(api.data.followed || []).map(function (row){
             return (
@@ -717,6 +812,10 @@ export function Activity(){
       </section>
       <section className="st-civic-section">
         <h2>Your reasoning</h2>
+        {((api.data.contributions || []).length == 0) ? (
+          <p>
+            Your submitted reasoning and review status will appear here.
+          </p>) : null}
         {(api.data.contributions || []).map(function (entry){
           return (
             <article className="st-civic-reasoning" key={entry.id}>
@@ -724,18 +823,25 @@ export function Activity(){
               <p>{entry.content.argument}</p>
               {entry.review_note ? (
                 <p>{entry.review_note}</p>) : null}
-              <Link href={"/issues/" + entry.issue_id} prefetch={false}>Open issue and manage submission →</Link>
+              <Link
+                href={"/research/" + (entry.issue_shortcode || entry.issue_id)}
+                prefetch={false}>Open storyline and manage submission →
+              </Link>
             </article>);
         })}
       </section>
       <section className="st-civic-section">
         <h2>Your forecasts</h2>
+        {(((api.data.predictions || []).length + (api.data.forecasts || []).length) == 0) ? (
+          <p>
+            No forecasts yet. Read a question and its resolution criteria before making a call.
+          </p>) : null}
         {(api.data.predictions || []).concat(api.data.forecasts || []).map(function (entry){
           return (
             <article className="st-civic-forecast" key={entry.id}>
               <span className="st-badge">{statusLabel(entry.status)}</span>
               <h3>
-                <Link href={"/questions/" + entry.id} prefetch={false}>{entry.title}</Link>
+                <Link href={"/topics/" + entry.id} prefetch={false}>{entry.title}</Link>
               </h3>
               {entry.total_spend ? (
                 <p>{entry.total_spend + " Auspolitics points committed"}</p>) : null}
@@ -750,16 +856,27 @@ export function Activity(){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/PublicationContext [172] 
+// statstrade-web.feature.civic.pages/Activity [216] 
+export function Activity(){
+  let api = page_api.usePageApi("activity");
+  return (
+    <ActivityContent api={api}/>);
+}
+
+// statstrade-web.feature.civic.pages/PublicationContext [218] 
 export function PublicationContext(){
   let api = page_api.usePageApi("publication-context");
   return (
     <nav
       className="st-civic-question-context"
-      aria-label="Related issues">
+      aria-label="Related storylines">
       {(api.data.issues || []).map(function (issue){
         return (
-          <Link href={"/issues/" + issue.id} key={issue.id} prefetch={false}>{"← " + issue.title}</Link>);
+          <Link
+            href={"/research/" + (issue.shortcode || issue.id)}
+            key={issue.id}
+            prefetch={false}>{"← " + issue.title}
+          </Link>);
       })}
     </nav>);
 }

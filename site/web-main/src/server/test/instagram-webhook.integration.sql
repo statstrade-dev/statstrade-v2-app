@@ -1,3 +1,4 @@
+CREATE OR REPLACE FUNCTION pg_temp.assert(ok boolean,message text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',message; END IF; RAISE NOTICE 'ST_ASSERT:%',message; END $$;
 \set ON_ERROR_STOP on
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS stats_fn_web;
@@ -10,23 +11,21 @@ DECLARE result jsonb;
 BEGIN
  result := stats_rpc.web_instagram_events('1144842521271734','99999999999999999999',
   '[{"key":"message:statstrade-integration-fixture","kind":"message","data":{"text":"Hello 🦘"}},{"key":"comment:statstrade-integration-fixture","kind":"comment","data":{"text":"LINK"}}]');
- IF result->>'inserted'<>'2' THEN RAISE EXCEPTION 'batch did not persist'; END IF;
+ PERFORM pg_temp.assert(NOT (result->>'inserted'<>'2'),'batch did not persist');
  result := stats_rpc.web_instagram_events('1144842521271734','99999999999999999999',
   '[{"key":"message:statstrade-integration-fixture","kind":"message","data":{"text":"Hello 🦘"}}]');
- IF result->>'inserted'<>'0' THEN RAISE EXCEPTION 'replay inserted duplicate'; END IF;
+ PERFORM pg_temp.assert(NOT (result->>'inserted'<>'0'),'replay inserted duplicate');
  -- The same provider event in another configured account remains independent.
  result := stats_rpc.web_instagram_events('1144842521271734','99999999999999999998',
   '[{"key":"message:statstrade-integration-fixture","kind":"message","data":{"text":"Hello"}}]');
- IF result->>'inserted'<>'1' THEN RAISE EXCEPTION 'account scopes collided'; END IF;
+ PERFORM pg_temp.assert(NOT (result->>'inserted'<>'1'),'account scopes collided');
  BEGIN
   PERFORM stats_rpc.web_instagram_events('1144842521271734','99999999999999999999',
    '[{"key":"message:must-rollback","kind":"message","data":{}},{"kind":"message","data":{}}]');
   RAISE EXCEPTION 'invalid batch accepted';
  EXCEPTION WHEN invalid_parameter_value THEN NULL;
  END;
- IF EXISTS(SELECT 1 FROM stats_fn_web.instagram_event WHERE event_key='message:must-rollback') THEN
-  RAISE EXCEPTION 'partial batch persisted';
- END IF;
+ PERFORM pg_temp.assert(NOT (EXISTS(SELECT 1 FROM stats_fn_web.instagram_event WHERE event_key='message:must-rollback')),'partial batch persisted');
 END $$;
 RESET ROLE;
 

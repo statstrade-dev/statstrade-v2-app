@@ -4,6 +4,8 @@ import React from 'react'
 
 import * as client_auth from '@statstrade/edge/remote/util-supabase.jsx'
 
+import * as loading_ui from '@statstrade/feature/visual/loading.jsx'
+
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
 // statstrade-web.feature.profile.profile-editor/profile-values [11] 
@@ -15,17 +17,19 @@ export function profile_values(profile){
     "dob":secretProfile.dob || "",
     "bio":publicProfile.bio || "",
     "city":publicProfile.city || "",
+    "detail":publicProfile.detail || {},
     "gender":secretProfile.gender || "",
     "country_code":publicProfile.country_code || "",
     "gender_text":secretProfile.gender_text || "",
     "pronouns":secretProfile.pronouns || "",
+    "display_name":(publicProfile.detail && publicProfile.detail.display_name) || "",
     "last_name":publicProfile.last_name || "",
     "first_name":publicProfile.first_name || "",
     "language":secretProfile.language || "EN"
   };
 }
 
-// statstrade-web.feature.profile.profile-editor/public-profile-payload [28] 
+// statstrade-web.feature.profile.profile-editor/public-profile-payload [30] 
 export function public_profile_payload(values){
   let handle = (values.handle || "").trim().toLowerCase();
   let firstName = (values.first_name || "").trim();
@@ -41,17 +45,23 @@ export function public_profile_payload(values){
   if(countryCode.length > 3){
     throw new Error("Country codes must be three characters or fewer.");
   }
-  return {
+  let displayName = (values.display_name || "").trim();
+  if(displayName.length > 80){
+    throw new Error("Display names must be 80 characters or fewer.");
+  }
+  return Object.assign(displayName ? {
+    "detail":Object.assign({},values.detail || {},{"display_name":displayName})
+  } : {},{
     "handle":handle,
     "first_name":firstName ? firstName : null,
     "last_name":lastName ? lastName : null,
     "country_code":countryCode ? countryCode : null,
     "city":city,
     "bio":bio ? bio : null
-  };
+  });
 }
 
-// statstrade-web.feature.profile.profile-editor/secret-profile-payload [48] 
+// statstrade-web.feature.profile.profile-editor/secret-profile-payload [52] 
 export function secret_profile_payload(values){
   let gender = (values.gender || "").trim();
   let genderText = (values.gender_text || "").trim();
@@ -73,7 +83,7 @@ export function secret_profile_payload(values){
   };
 }
 
-// statstrade-web.feature.profile.profile-editor/ProfileField [66] 
+// statstrade-web.feature.profile.profile-editor/ProfileField [70] 
 export function ProfileField({hint,id,label,maxLength,onChange,type,value}){
   return (
     <T.YStack gap="$2" flex={1} minWidth={180}>
@@ -93,7 +103,7 @@ export function ProfileField({hint,id,label,maxLength,onChange,type,value}){
     </T.YStack>);
 }
 
-// statstrade-web.feature.profile.profile-editor/ProfileEditor [76] 
+// statstrade-web.feature.profile.profile-editor/ProfileEditor [80] 
 export function ProfileEditor(){
   let [session,_setSession,loaded] = client_auth.useListenSession();
   let userId = session && session.user && session.user.id;
@@ -179,7 +189,7 @@ export function ProfileEditor(){
           borderRadius="$3"
           backgroundColor="$color2">
           <T.Text fontSize="$3" color="$color10">Sign in to manage your profile.</T.Text>
-          <T.Anchor href="/sign-in" alignSelf="flex-start"><T.Button theme="blue">Sign in</T.Button></T.Anchor>
+          <T.Anchor href="/account/sign-in" alignSelf="flex-start"><T.Button theme="blue">Sign in</T.Button></T.Anchor>
         </T.YStack>) : null}
       <button
         className="st-secondary-button"
@@ -204,13 +214,21 @@ export function ProfileEditor(){
         {(api.data.public && api.data.public.reputation_public) ? "Hide my brand reputation" : "Publish my brand reputation"}
       </button>
       {loading ? (
-        <T.Text role="status" color="$color10">Loading your profile…</T.Text>) : null}
+        <loading_ui.LoadingBar/>) : null}
       {error ? (
         <T.Text role="alert" color="$red10">{error}</T.Text>) : null}
       {(loaded && session) ? (
         <form onSubmit={onSavePublic}>
           <section className="st-panel">
             <T.H3 fontSize="$5" fontWeight="600">Public profile</T.H3>
+            <ProfileField
+              id="profile-display-name"
+              label="Display name"
+              value={values.display_name}
+              maxLength={80}
+              onChange={function (value){
+                  updateField("display_name",value);
+                }}/>
             <ProfileField
               id="profile-handle"
               label="Handle"

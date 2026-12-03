@@ -18,6 +18,8 @@ import * as ui_section from '@statstrade/component/ui-section.jsx'
 
 import * as common_auth from '@statstrade/group/common-auth-action.jsx'
 
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
+
 import * as ui from '@statstrade/component/ui-common.jsx'
 
 import * as gs from '@statstrade/edge/global-store.jsx'
@@ -28,10 +30,10 @@ import * as gu from '@statstrade/edge/global-ui.jsx'
 
 import * as logo_google from '@statstrade/component/logo/logo-google.jsx'
 
-// statstrade-web.feature.auth.new-account/NewAccountContext [29] 
+// statstrade-web.feature.auth.new-account/NewAccountContext [30] 
 export var NewAccountContext = React.createContext({});
 
-// statstrade-web.feature.auth.new-account/NewAccountForm [33] 
+// statstrade-web.feature.auth.new-account/NewAccountForm [34] 
 export function NewAccountForm(){
   let context = React.useContext(NewAccountContext);
   let {api,controls,forms} = context;
@@ -40,8 +42,10 @@ export function NewAccountForm(){
   return (
     <T.Form
       onSubmit={forms.sign_up.handleSubmit(function (){
+          journey.markSignupIntent(forms.sign_up.getValues().email);
           api.mutations.sign_up.mutateAsync(forms.sign_up.getValues()).then(function ({data,error}){
             if(error){
+              journey.clearSignupIntent();
               controls.setCurrentError(error);
               forms.sign_up.reset();
               toast.show(
@@ -53,6 +57,9 @@ export function NewAccountForm(){
               gs.setStore(["flags","new-account"],true);
               controls.setCurrentStage("verify");
             }
+          }).catch(function (error){
+            journey.clearSignupIntent();
+            controls.setCurrentError(error);
           });
         })}>
       <T.YStack marginTop="$3" gap="$6">
@@ -97,16 +104,32 @@ export function NewAccountForm(){
     </T.Form>);
 }
 
-// statstrade-web.feature.auth.new-account/NewAccountScreenRegister [101] 
+// statstrade-web.feature.auth.new-account/NewAccountScreenRegister [98] 
 export function NewAccountScreenRegister(){
   let context = React.useContext(NewAccountContext);
   let {api,controls,pathPrefix} = context;
   let isBusy = api.mutations.sign_up.isPending || api.mutations.sign_in_oauth.isPending;
+  function startOAuth(provider){
+    journey.markSignupIntent(null);
+    controls.setCurrentError(null);
+    api.mutations.sign_in_oauth.mutateAsync({
+      "provider":provider,
+      "options":{"redirectTo":journey.callbackUrl(pathPrefix)}
+    }).then(function (result){
+      if(result.error){
+        journey.clearSignupIntent();
+        controls.setCurrentError(result.error);
+      }
+    }).catch(function (error){
+      journey.clearSignupIntent();
+      controls.setCurrentError(error);
+    });
+  }
   return (
     <React.Fragment>
       <ui_section.MinHeader
         paragraphProps={{"className":"st-auth-caption"}}
-        title={ui.t("Create your Statstrade Account")}
+        title={ui.t("Create your statstrade.com.au account")}
         paragraph={ui.t("Start building in minutes")}/>
       <T.XStack gap="$4" flexWrap="wrap">
         <span className="st-auth-primary" style={{"display":"contents"}}>
@@ -116,12 +139,7 @@ export function NewAccountScreenRegister(){
             icon={logo_google.LogoGoogle}
             disabled={isBusy}
             onPress={function (){
-                api.mutations.sign_in_oauth.mutateAsync({
-                  "provider":"google",
-                  "options":{
-                        "redirectTo":client_auth.authRedirectTo(process.env.NEXT_PUBLIC_SITE_URL,window.location.origin)
-                      }
-                });
+                startOAuth("google");
               }}/>
         </span>
         <span className="st-auth-primary" style={{"display":"contents"}}>
@@ -131,12 +149,7 @@ export function NewAccountScreenRegister(){
             icon={Github}
             disabled={isBusy}
             onPress={function (){
-                api.mutations.sign_in_oauth.mutateAsync({
-                  "provider":"github",
-                  "options":{
-                        "redirectTo":client_auth.authRedirectTo(process.env.NEXT_PUBLIC_SITE_URL,window.location.origin)
-                      }
-                });
+                startOAuth("github");
               }}/>
         </span>
       </T.XStack>
@@ -152,13 +165,13 @@ export function NewAccountScreenRegister(){
       <ui.Horizontal marginVertical="$2" borderColor="$color1"/>
       <T.YStack alignItems="center">
         <span className="st-auth-link" style={{"display":"contents"}}>
-          <ui.ButtonLink href={client_auth.authHref(pathPrefix,"sign-in")}>{ui.t("Already have an account?")}</ui.ButtonLink>
+          <ui.ButtonLink href={journey.authHref(pathPrefix,"sign-in")}>{ui.t("Already have an account?")}</ui.ButtonLink>
         </span>
       </T.YStack>
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.new-account/markAccountVerifiedFromSession [165] 
+// statstrade-web.feature.auth.new-account/markAccountVerifiedFromSession [162] 
 export function markAccountVerifiedFromSession(session,current,setVerified){
   if(session && session["user"] && session["user"]["id"] && !current){
     setVerified(true);
@@ -167,7 +180,7 @@ export function markAccountVerifiedFromSession(session,current,setVerified){
   return false;
 }
 
-// statstrade-web.feature.auth.new-account/NewAccountScreenVerify [174] 
+// statstrade-web.feature.auth.new-account/NewAccountScreenVerify [171] 
 export function NewAccountScreenVerify(){
   let router = ui_router.useRouter();
   let [current,setCurrent,{startCountdown,stopCountdown}] = r.useCountdown(30,null,{"interval":1000});
@@ -188,7 +201,7 @@ export function NewAccountScreenVerify(){
         setTimeout(resolve,[1000]);
       }).then(function (){
         if(kd.not_emptyp(controls.currentRedirect)){
-          router.replace(controls.currentRedirect);
+          router.replace(journey.storedTarget());
         }
       });
     }
@@ -230,13 +243,13 @@ export function NewAccountScreenVerify(){
             </span>)}/>
       <T.YStack alignItems="center">
         <span className="st-auth-link" style={{"display":"contents"}}>
-          <ui.ButtonLink href={client_auth.authHref(pathPrefix,"sign-in")}>{ui.t("Sign In")}</ui.ButtonLink>
+          <ui.ButtonLink href={journey.authHref(pathPrefix,"sign-in")}>{ui.t("Sign In")}</ui.ButtonLink>
         </span>
       </T.YStack>
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.new-account/NewAccountScreenMain [248] 
+// statstrade-web.feature.auth.new-account/NewAccountScreenMain [245] 
 export function NewAccountScreenMain(){
   let context = React.useContext(NewAccountContext);
   let {controls} = context;
@@ -245,16 +258,13 @@ export function NewAccountScreenMain(){
     <section className="st-auth-panel"><Component/></section>);
 }
 
-// statstrade-web.feature.auth.new-account/NewAccountScreen [262] 
+// statstrade-web.feature.auth.new-account/NewAccountScreen [259] 
 export function NewAccountScreen(props){
   let ctx = common_auth.useSignUpContext(props);
   let controls = ui_controls.useControls([
     ["currentStage","initial"],
     "currentError",
-    [
-      "currentRedirect",
-      process.env.NEXT_PUBLIC_NEW_ACCOUNT_REDIRECT || "/"
-    ],
+    ["currentRedirect",props.redirectTo || "/"],
     ["isVerified",false]
   ]);
   let context = props.context || Object.assign(ctx,{"controls":controls,"pathPrefix":props.pathPrefix});

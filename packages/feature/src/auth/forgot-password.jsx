@@ -8,11 +8,11 @@ import * as ui_controls from '@statstrade/edge/ui-controls.jsx'
 
 import * as r from '@statstrade/edge/lib/js/react.jsx'
 
-import * as client_auth from '@statstrade/edge/remote/util-supabase.jsx'
-
 import * as ui_section from '@statstrade/component/ui-section.jsx'
 
 import * as common_auth from '@statstrade/group/common-auth-action.jsx'
+
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
 
 import * as ui from '@statstrade/component/ui-common.jsx'
 
@@ -22,10 +22,10 @@ import * as ui_form from '@statstrade/component/ui-form.jsx'
 
 import * as gu from '@statstrade/edge/global-ui.jsx'
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordContext [27] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordContext [28] 
 export var ForgotPasswordContext = React.createContext({});
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordForm [30] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordForm [31] 
 export function ForgotPasswordForm(){
   let context = React.useContext(ForgotPasswordContext);
   let {api,controls,forms} = context;
@@ -34,7 +34,9 @@ export function ForgotPasswordForm(){
   return (
     <T.Form
       onSubmit={forms.password_reset.handleSubmit(function (){
-          api.mutations.password_reset.mutateAsync(forms.password_reset.getValues()).then(function ({data,error}){
+          api.mutations.password_reset.mutateAsync(Object.assign({},forms.password_reset.getValues(),{
+            "redirect":window.location.origin + "/account/reset-password"
+          })).then(function ({data,error}){
             if(error){
               controls.setCurrentError(error);
               forms.password_reset.reset();
@@ -87,7 +89,7 @@ export function ForgotPasswordForm(){
     </T.Form>);
 }
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenRequest [91] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenRequest [92] 
 export function ForgotPasswordScreenRequest(){
   let context = React.useContext(ForgotPasswordContext);
   let {pathPrefix} = context;
@@ -101,13 +103,13 @@ export function ForgotPasswordScreenRequest(){
       <T.View paddingTop="$2" marginVertical="$3"/>
       <T.YStack alignItems="center">
         <span className="st-auth-link" style={{"display":"contents"}}>
-          <ui.ButtonLink href={client_auth.authHref(pathPrefix,"sign-in")}>{ui.t("Back to Sign In")}</ui.ButtonLink>
+          <ui.ButtonLink href={journey.authHref(pathPrefix,"sign-in")}>{ui.t("Back to Sign In")}</ui.ButtonLink>
         </span>
       </T.YStack>
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenSuccess [118] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenSuccess [119] 
 export function ForgotPasswordScreenSuccess(){
   let [current,setCurrent,{startCountdown,stopCountdown}] = r.useCountdown(30,null,{"interval":1000});
   let context = React.useContext(ForgotPasswordContext);
@@ -140,7 +142,9 @@ export function ForgotPasswordScreenSuccess(){
                     <T.Spinner/>);
                 }) : null}
               onPress={forms.password_reset.handleSubmit(function (){
-                  api.mutations.password_reset.mutateAsync(forms.password_reset.getValues()).then(function ({data,error}){
+                  api.mutations.password_reset.mutateAsync(Object.assign({},forms.password_reset.getValues(),{
+                    "redirect":window.location.origin + "/account/reset-password"
+                  })).then(function ({data,error}){
                     if(error){
                       controls.setCurrentError(error);
                       forms.password_reset.reset();
@@ -166,7 +170,7 @@ export function ForgotPasswordScreenSuccess(){
           <span className="st-auth-link" style={{"display":"contents"}}>
             <ui.ButtonLink
               className="st-auth-link"
-              href={client_auth.authHref(pathPrefix,"sign-in")}>{ui.t("Back to Sign In")}
+              href={journey.authHref(pathPrefix,"sign-in")}>{ui.t("Back to Sign In")}
             </ui.ButtonLink>
           </span>
         </T.YStack>
@@ -174,7 +178,7 @@ export function ForgotPasswordScreenSuccess(){
     </React.Fragment>);
 }
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenMain [196] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreenMain [197] 
 export function ForgotPasswordScreenMain(){
   let context = React.useContext(ForgotPasswordContext);
   let {controls} = context;
@@ -183,7 +187,7 @@ export function ForgotPasswordScreenMain(){
     <section className="st-auth-panel"><Component/></section>);
 }
 
-// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreen [210] 
+// statstrade-web.feature.auth.forgot-password/ForgotPasswordScreen [211] 
 export function ForgotPasswordScreen(props){
   let context = props.context || Object.assign(common_auth.useForgotPasswordContext(props),{
     "controls":ui_controls.useControls([["currentStage","initial"],"currentError"]),
