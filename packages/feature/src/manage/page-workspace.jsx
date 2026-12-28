@@ -2,11 +2,13 @@ import React from 'react'
 
 import * as spending from '@statstrade/feature/reputation/spending-settings.jsx'
 
+import * as instagram from '@statstrade/feature/reputation/instagram-publish.jsx'
+
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
 import * as reputation from '@statstrade/feature/reputation/screen.jsx'
 
-// statstrade-web.feature.manage.page-workspace/BodyFields [9] 
+// statstrade-web.feature.manage.page-workspace/BodyFields [10] 
 export var BodyFields = {
   "campaigns":[
     "title",
@@ -26,6 +28,8 @@ export var BodyFields = {
     "token_id",
     "playable_id",
     "time_open",
+    "time_vesting_start",
+    "time_vesting_end",
     "time_close",
     "rules"
   ],
@@ -36,7 +40,7 @@ export var BodyFields = {
   "reputation":["limit","status","starts_at","ends_at"]
 };
 
-// statstrade-web.feature.manage.page-workspace/PageTitles [16] 
+// statstrade-web.feature.manage.page-workspace/PageTitles [17] 
 export var PageTitles = {
   "dashboard":"Overview",
   "settings":"Settings",
@@ -49,12 +53,27 @@ export var PageTitles = {
   "tokens":"Points & playables"
 };
 
-// statstrade-web.feature.manage.page-workspace/label [17] 
+// statstrade-web.feature.manage.page-workspace/label [18] 
 export function label(value){
+  let labels = {
+    "time_vesting_start":"Reward window starts",
+    "stake":"Contribution",
+    "topic_set_trading":"Fix tally total",
+    "settled":"Rewards distributed",
+    "topic_set_vesting":"Start early rewards",
+    "time_vesting_end":"Reward window ends",
+    "trading":"Tally fixed",
+    "shares":"Units",
+    "vesting":"Early rewards",
+    "subscription":"Initial forecasts"
+  };
+  if(labels[value]){
+    return labels[value];
+  }
   return value.replace(new RegExp("[_-]","g")," ").replace(new RegExp("^org ",""),"Brand ");
 }
 
-// statstrade-web.feature.manage.page-workspace/cell [19] 
+// statstrade-web.feature.manage.page-workspace/cell [22] 
 export function cell(value){
   if(null == value){
     return "—";
@@ -67,10 +86,10 @@ export function cell(value){
   if((typeof value) == "object"){
     return "Configured";
   }
-  return String(value);
+  return ["subscription","vesting","trading","settled"].includes(value) ? label(value) : String(value);
 }
 
-// statstrade-web.feature.manage.page-workspace/Records [24] 
+// statstrade-web.feature.manage.page-workspace/Records [27] 
 export function Records({name,rows}){
   let columns = Object.keys(rows[0] || {}).filter(function (k){
     return !k.endsWith("_id") && ![
@@ -108,7 +127,7 @@ export function Records({name,rows}){
                       return (
                         <td key={k} style={{"padding":10,"borderTop":"1px solid #eee"}}>
                           {((name == "topics") && (k == "title")) ? (
-                            <a href={"/questions/" + row.id}>{row.title}</a>) : cell(row[k])}
+                            <a href={"/topics/" + row.id}>{row.title}</a>) : cell(row[k])}
                         </td>);
                     })}
                   </tr>);
@@ -119,7 +138,7 @@ export function Records({name,rows}){
     </section>);
 }
 
-// statstrade-web.feature.manage.page-workspace/ActionForm [33] 
+// statstrade-web.feature.manage.page-workspace/ActionForm [36] 
 export function ActionForm({name,action,api,pageKey,onClose}){
   let [values,setValues] = React.useState(Object.assign(
     {"idempotency_key":crypto.randomUUID()},
@@ -175,6 +194,8 @@ export function ActionForm({name,action,api,pageKey,onClose}){
       "time_start",
       "time_end",
       "time_open",
+      "time_vesting_start",
+      "time_vesting_end",
       "time_close",
       "starts_at",
       "ends_at"
@@ -262,6 +283,8 @@ export function ActionForm({name,action,api,pageKey,onClose}){
                 "time_start",
                 "time_end",
                 "time_open",
+                "time_vesting_start",
+                "time_vesting_end",
                 "time_close"
               ].includes(key) ? "number" : "text"}
             onChange={function (e){
@@ -277,6 +300,8 @@ export function ActionForm({name,action,api,pageKey,onClose}){
       "time_start",
       "time_end",
       "time_open",
+      "time_vesting_start",
+      "time_vesting_end",
       "time_close",
       "starts_at",
       "ends_at"
@@ -357,9 +382,10 @@ export function ActionForm({name,action,api,pageKey,onClose}){
     </section>);
 }
 
-// statstrade-web.feature.manage.page-workspace/PageContent [104] 
+// statstrade-web.feature.manage.page-workspace/PageContent [107] 
 export function PageContent({pageKey}){
   let api = page_api.usePageApi(pageKey);
+  let [instagramId,setInstagramId] = React.useState("");
   let [actionError,setActionError] = React.useState(null);
   let [editing,setEditing] = React.useState(null);
   let context = React.useContext(page_api.PageContext);
@@ -388,6 +414,49 @@ export function PageContent({pageKey}){
         <p className="error" role="alert">{api.error || actionError}</p>) : null}
       {api.owner.notice ? (
         <p className="notice" role="status">{api.owner.notice}</p>) : null}
+      {(pageKey == "markets") ? (
+        <section className="st-panel st-manage-incentives">
+          <h2>Crowd incentives</h2>
+          <p>
+            Reward curves are chosen once when creating a topic and apply to every participant.
+          </p>
+          <ul>
+            {(api.data.topics || []).map(function (topic){
+              return (
+                <li key={topic.id}>
+                  <a href={"/topics/" + topic.id + "/market#vesting-incentives"}>{topic.title} · View reward curve →</a>
+                </li>);
+            })}
+          </ul>
+        </section>) : null}
+      {(pageKey == "markets") ? (
+        <section className="st-panel st-manage-instagram">
+          <h2>Instagram publishing</h2>
+          <p>
+            Choose a public Yes/No question to publish from the connected Statstrade Instagram account.
+          </p>
+          <label>
+            Question to publish
+            <select
+              aria-label="Question to publish"
+              value={instagramId}
+              onChange={function (e){
+                  setInstagramId(e.target.value);
+                }}>
+              <option value="">Select a question</option>
+              {(api.data.topics || []).map(function (topic){
+                return (
+                  <option key={topic.id} value={topic.id}>{topic.title}</option>);
+              })}
+            </select>
+          </label>
+          {instagramId ? (
+            <instagram.InstagramPublish
+              key={instagramId}
+              question={(api.data.topics || []).find(function (topic){
+                  return topic.id == instagramId;
+                })}/>) : null}
+        </section>) : null}
       {api.data.metrics ? (
         <div className="grid section">
           {Object.entries(api.data.metrics).map(function ([key,value]){
@@ -470,7 +539,7 @@ export function PageContent({pageKey}){
     </section>);
 }
 
-// statstrade-web.feature.manage.page-workspace/ManagementPage [137] 
+// statstrade-web.feature.manage.page-workspace/ManagementPage [150] 
 export function ManagementPage({pageKey}){
   return (
     <PageContent pageKey={pageKey}/>);

@@ -2,6 +2,7 @@
 const { withTamagui } = require('@tamagui/next-plugin')
 const { join } = require('node:path')
 
+const accountContentRedirects = [{'source': '/sign-in/:rest*', 'destination': '/account/sign-in/:rest*', 'permanent': true}, {'source': '/new-account/:rest*', 'destination': '/account/register/:rest*', 'permanent': true}, {'source': '/forgot-password/:rest*', 'destination': '/account/forgot-password/:rest*', 'permanent': true}, {'source': '/onboarding/:rest*', 'destination': '/account/onboarding/:rest*', 'permanent': true}, {'source': '/preferences/:rest*', 'destination': '/account/preferences/:rest*', 'permanent': true}, {'source': '/profile/:rest*', 'destination': '/account/profile/:rest*', 'permanent': true}, {'source': '/wallet/:rest*', 'destination': '/account/wallet/:rest*', 'permanent': true}, {'source': '/activity/:rest*', 'destination': '/account/activity/:rest*', 'permanent': true}, {'source': '/issues/:rest*', 'destination': '/research/:rest*', 'permanent': true}, {'source': '/questions/:rest*', 'destination': '/topics/:rest*', 'permanent': true}, {'source': '/forecasts/:rest*', 'destination': '/topics/:rest*', 'permanent': true}];
 const boolVals = {
   true: true,
   false: false,
@@ -74,6 +75,15 @@ module.exports = () => {
       tsconfigPath: 'tsconfig.app.json',
       ignoreBuildErrors: true,
     },
+    async rewrites() {
+      return [{ source: '/arcade/statsleague', destination: '/arcade/statsleague/index.html' }]
+    },
+    async redirects() {
+      return [
+        { source: '/manage/:path*', destination: '/admin/:path*', permanent: true },
+        ...accountContentRedirects,
+      ]
+    },
     async headers() {
       return [
         {
@@ -145,3 +155,4 @@ module.exports = () => {
 
   return config
 }
+

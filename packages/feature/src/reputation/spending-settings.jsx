@@ -12,23 +12,38 @@ export function SpendingSettings(){
   let [error,setError] = React.useState(null);
   let [message,setMessage] = React.useState(null);
   let policy = api.data.policy;
+  let [dirty,setDirty] = React.useState(false);
+  function reset(){
+    setDaily(String(policy ? policy.daily_amount : 250));
+    setCap(String(policy ? policy.bank_cap : 2500));
+    setEnabled(policy ? policy.enabled : true);
+    setDirty(false);
+  }
   React.useEffect(function (){
-    if(policy){
+    if(policy && !dirty){
       setDaily(String(policy.daily_amount));
       setCap(String(policy.bank_cap));
       setEnabled(policy.enabled);
       setEconomy(policy.token_id + ":" + policy.playable_id);
     }
   },[JSON.stringify(policy)]);
+  if(!(api.owner.status == "ready") || (policy && !economy)){
+    return (
+      <p role="status">{api.error || "Loading spending bank…"}</p>);
+  }
   return (
     <section className="card section">
       <p className="st-kicker">Spending economy</p>
       <h2>Daily points bank</h2>
       <p>
-        Spending points fund pool predictions. Reputation categories use separate reward allocations. Credits accrue on Melbourne calendar days, including days away. Winnings can exceed the daily bank cap.
+        Spending points fund tally predictions. Reputation categories use separate reward allocations. Credits accrue on Melbourne calendar days, including days away. Winnings can exceed the daily bank cap.
       </p>
       <form
         className="st-spending-settings"
+        data-dirty={dirty}
+        onChange={function (){
+            setDirty(true);
+          }}
         onSubmit={function (event){
             event.preventDefault();
             setError(null);
@@ -43,6 +58,7 @@ export function SpendingSettings(){
                     "enabled":enabled
                   }
             }).then(function (){
+              setDirty(false);
               setMessage("Spending bank saved.");
             }).catch(function (e){
               setError(e.message);
@@ -101,6 +117,12 @@ export function SpendingSettings(){
           className="st-primary-button"
           type="submit"
           disabled={api.busy || !(api.owner.status == "ready")}>Save spending bank
+        </button>
+        <button
+          type="button"
+          className="st-secondary-button"
+          disabled={api.busy}
+          onClick={reset}>Cancel
         </button>
       </form>
       {error ? (

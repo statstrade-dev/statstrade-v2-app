@@ -7,6 +7,6 @@ export function Page(){
 }
 
 // statstrade-web.page.activity/page-model-key [6] 
-Page["pageModelKey"] = "/activity";
+Page["pageModelKey"] = "/account/activity";
 
 export default Page

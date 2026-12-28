@@ -1,4 +1,4 @@
-// StatsTrade site SharedWorker; site maps are loaded through kernel-init.
+// Statstrade site SharedWorker; site maps are loaded through kernel-init.
 import sqlite3InitModule from './sqlite-wasm/index.mjs'
 
 function xt_lang_common_data$$is_emptyp(res){
@@ -8544,68 +8544,81 @@ function xt_db_node_runtime$$sharedworker_init_kernel(node,transport_id,worker_i
   });
 }
 
-let node = xt_substrate$$node_create({"id":"statstrade-web-shared-worker"});
-xt_substrate$$register_handler(node,"@statstrade-web/auth/session-set",async function (_space,args,_request,node){
-  let session = args[0];
-  let event_type = args[1] || "SESSION_CHANGED";
-  let impl = xt_substrate$$get_service(node,"db/primary");
-  if(!impl){
-    throw new Error("Supabase worker service is not initialized.");
-  }
-  xt_db_system_impl_supabase_session$$auto_refresh_stop(impl);
-  xt_db_system_impl_supabase_session$$set_session(impl,session);
-  if(session){
-    xt_db_system_impl_supabase_session$$auto_refresh_start(impl);
-    if(!session["user"]){
-      let user_response = await xt_db_node_client_supabase$$user_get(node,"db/primary",{});
-      session["user"] = user_response["user"];
-      xt_db_system_impl_supabase_session$$set_session(impl,session);
+function statsui_edge_remote_kernel$$installHandlers(node){
+  xt_substrate$$register_handler(node,"@statstrade-web/auth/session-set",async function (_space,args,_request,node){
+    let session = args[0];
+    let event_type = args[1] || "SESSION_CHANGED";
+    let impl = xt_substrate$$get_service(node,"db/primary");
+    if(!impl){
+      throw new Error("Supabase worker service is not initialized.");
     }
-  }
-  await xt_substrate$$publish(
-    node,
-    "statstrade-web-auth",
-    "session.changed",
-    {"type":event_type,"session":session},
-    {}
-  );
-  return session;
-},null);
-xt_substrate$$register_handler(node,"@statstrade-web/auth/graphql",async function (_space,args,_request,node){
-  let query = args[0];
-  let variables = args[1] || {};
-  let impl = xt_substrate$$get_service(node,"db/primary");
-  if(!impl){
-    throw new Error("Supabase worker service is not initialized.");
-  }
-  let defaults = impl["client"]["defaults"];
-  let session = xt_db_system_impl_supabase_session$$get_session(impl);
-  let secured = defaults["secured"];
-  let host = defaults["host"];
-  let port = defaults["port"];
-  let basepath = defaults["basepath"] || "";
-  let scheme = secured ? "https://" : "http://";
-  let url = scheme + host + ":" + port + basepath + "/graphql/v1";
-  let token = session["access_token"] || defaults["token"] || defaults["apikey"];
-  let response = await fetch(url,{
-    "method":"POST",
-    "headers":{
-        "apikey":defaults["apikey"],
-        "Authorization":"Bearer " + token,
-        "Content-Type":"application/json"
-      },
-    "body":JSON.stringify({"query":query,"variables":variables})
-  });
-  let body = await response.json();
-  if(!response["ok"]){
-    return {"data":null,"error":body};
-  }
-  return body;
-},null);
+    xt_db_system_impl_supabase_session$$auto_refresh_stop(impl);
+    xt_db_system_impl_supabase_session$$set_session(impl,session);
+    if(session){
+      xt_db_system_impl_supabase_session$$auto_refresh_start(impl);
+      if(!session["user"]){
+        let user_response = await xt_db_node_client_supabase$$user_get(node,"db/primary",{});
+        session["user"] = user_response["user"];
+        xt_db_system_impl_supabase_session$$set_session(impl,session);
+      }
+    }
+    await xt_substrate$$publish(
+      node,
+      "statstrade-web-auth",
+      "session.changed",
+      {"type":event_type,"session":session},
+      {}
+    );
+    return session;
+  },null);
+  xt_substrate$$register_handler(node,"@statstrade-web/auth/graphql",async function (_space,args,_request,node){
+    let query = args[0];
+    let variables = args[1] || {};
+    let impl = xt_substrate$$get_service(node,"db/primary");
+    if(!impl){
+      throw new Error("Supabase worker service is not initialized.");
+    }
+    let defaults = impl["client"]["defaults"];
+    let session = xt_db_system_impl_supabase_session$$get_session(impl);
+    let secured = defaults["secured"];
+    let host = defaults["host"];
+    let port = defaults["port"];
+    let basepath = defaults["basepath"] || "";
+    let scheme = secured ? "https://" : "http://";
+    let url = scheme + host + ":" + port + basepath + "/graphql/v1";
+    let token = session["access_token"] || defaults["token"] || defaults["apikey"];
+    let response = await fetch(url,{
+      "method":"POST",
+      "headers":{
+            "apikey":defaults["apikey"],
+            "Authorization":"Bearer " + token,
+            "Content-Type":"application/json"
+          },
+      "body":JSON.stringify({"query":query,"variables":variables})
+    });
+    let body = await response.json();
+    if(!response["ok"]){
+      return {"data":null,"error":body};
+    }
+    return body;
+  },null);
+  return node;
+}
+
+let node = xt_substrate$$node_create({"id":"statstrade-web-shared-worker"});
+statsui_edge_remote_kernel$$installHandlers(node);
 xt_db_node_runtime$$sharedworker_init_kernel(node,null,"statstrade-web",{
   "backends":{
     "supabase":xt_db_system_backend_supabase$$provider(),
     "sqlite":xt_db_system_backend_sqlite$$provider()
   },
   "init_handlers":[xt_db_node_kernel_supabase$$init_handlers]
+});
+globalThis["statstradeKernelClose"] = (function (){
+  Object.entries(xt_substrate$$get_services(node)).forEach(function ([id,impl]){
+    if(impl["client"]){
+      xt_db_system_impl_supabase_session$$auto_refresh_stop(impl);
+    }
+    xt_substrate$$remove_service(node,id);
+  });
 });

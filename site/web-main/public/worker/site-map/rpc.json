@@ -196,6 +196,54 @@
       "table" : "statsdb.common.type-org-campaign/Campaign"
     }
   },
+  "org-content-category-save" : {
+    "id" : "org-content-category-save",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "org_id",
+      "symbol" : "org_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "m",
+      "symbol" : "m",
+      "type" : "jsonb",
+      "modifiers" : [ "jsonb" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
+  "org-content-topic-create" : {
+    "id" : "org-content-topic-create",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "org_id",
+      "symbol" : "org_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "m",
+      "symbol" : "m",
+      "type" : "jsonb",
+      "modifiers" : [ "jsonb" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
   "org-create" : {
     "id" : "org-create",
     "schema" : "stats_rpc",
@@ -309,6 +357,42 @@
     }, {
       "name" : "m",
       "symbol" : "m",
+      "type" : "jsonb",
+      "modifiers" : [ "jsonb" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
+  "org-market-command" : {
+    "id" : "org-market-command",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "topic_id",
+      "symbol" : "topic_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "action",
+      "symbol" : "action",
+      "type" : "text",
+      "modifiers" : [ "text" ],
+      "role" : "payload"
+    }, {
+      "name" : "command_id",
+      "symbol" : "command_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "configuration",
+      "symbol" : "configuration",
       "type" : "jsonb",
       "modifiers" : [ "jsonb" ],
       "role" : "payload"
@@ -965,30 +1049,6 @@
       "table" : "statsdb.common.type-org-base/Org"
     }
   },
-  "user-dive-command" : {
-    "id" : "user-dive-command",
-    "schema" : "stats_rpc",
-    "input" : [ {
-      "name" : "action",
-      "symbol" : "action",
-      "type" : "text",
-      "modifiers" : [ "text" ],
-      "role" : "payload"
-    }, {
-      "name" : "m",
-      "symbol" : "m",
-      "type" : "jsonb",
-      "modifiers" : [ "jsonb" ],
-      "role" : "payload"
-    } ],
-    "return" : "jsonb",
-    "flags" : {
-      "sb/grant" : "auth"
-    },
-    "meta" : {
-      "sb/grant" : "auth"
-    }
-  },
   "user-forecast-submit" : {
     "id" : "user-forecast-submit",
     "schema" : "stats_rpc",
@@ -1033,6 +1093,96 @@
       "symbol" : "enabled",
       "type" : "boolean",
       "modifiers" : [ "boolean" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
+  "user-market-cancel" : {
+    "id" : "user-market-cancel",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "order_id",
+      "symbol" : "order_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "command_id",
+      "symbol" : "command_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
+  "user-market-order" : {
+    "id" : "user-market-order",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "quote_id",
+      "symbol" : "quote_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "command_id",
+      "symbol" : "command_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
+  "user-market-quote" : {
+    "id" : "user-market-quote",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "topic_id",
+      "symbol" : "topic_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "prospect_id",
+      "symbol" : "prospect_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "side",
+      "symbol" : "side",
+      "type" : "text",
+      "modifiers" : [ "text" ],
+      "role" : "payload"
+    }, {
+      "name" : "shares",
+      "symbol" : "shares",
+      "type" : "bigint",
+      "modifiers" : [ "bigint" ],
+      "role" : "payload"
+    }, {
+      "name" : "price",
+      "symbol" : "price",
+      "type" : "numeric",
+      "modifiers" : [ "numeric" ],
       "role" : "payload"
     } ],
     "return" : "jsonb",
@@ -1163,6 +1313,48 @@
       "sb/grant" : "auth"
     }
   },
+  "user-reputation-exchange" : {
+    "id" : "user-reputation-exchange",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "topic_id",
+      "symbol" : "topic_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "reward_id",
+      "symbol" : "reward_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    }, {
+      "name" : "points",
+      "symbol" : "points",
+      "type" : "bigint",
+      "modifiers" : [ "bigint" ],
+      "role" : "payload"
+    }, {
+      "name" : "yes_percent",
+      "symbol" : "yes_percent",
+      "type" : "integer",
+      "modifiers" : [ "integer" ],
+      "role" : "payload"
+    }, {
+      "name" : "command_id",
+      "symbol" : "command_id",
+      "type" : "uuid",
+      "modifiers" : [ "uuid" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
+    }
+  },
   "user-reputation-publish" : {
     "id" : "user-reputation-publish",
     "schema" : "stats_rpc",
@@ -1257,16 +1449,10 @@
       "sb/grant" : "all"
     }
   },
-  "web-dive-snapshot" : {
-    "id" : "web-dive-snapshot",
+  "web-front-page" : {
+    "id" : "web-front-page",
     "schema" : "stats_rpc",
     "input" : [ {
-      "name" : "page_key",
-      "symbol" : "page_key",
-      "type" : "text",
-      "modifiers" : [ "text" ],
-      "role" : "payload"
-    }, {
       "name" : "params",
       "symbol" : "params",
       "type" : "jsonb",
@@ -1327,6 +1513,42 @@
     },
     "meta" : {
       "sb/grant" : "all"
+    }
+  },
+  "web-reader-feed" : {
+    "id" : "web-reader-feed",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "params",
+      "symbol" : "params",
+      "type" : "jsonb",
+      "modifiers" : [ "jsonb" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "all"
+    },
+    "meta" : {
+      "sb/grant" : "all"
+    }
+  },
+  "web-reader-preferences" : {
+    "id" : "web-reader-preferences",
+    "schema" : "stats_rpc",
+    "input" : [ {
+      "name" : "m",
+      "symbol" : "m",
+      "type" : "jsonb",
+      "modifiers" : [ "jsonb" ],
+      "role" : "payload"
+    } ],
+    "return" : "jsonb",
+    "flags" : {
+      "sb/grant" : "auth"
+    },
+    "meta" : {
+      "sb/grant" : "auth"
     }
   }
 }

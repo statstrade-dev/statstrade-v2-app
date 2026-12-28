@@ -31,6 +31,7 @@ const plugins = [
 
 const configureWebpack = (config) => {
   config.resolve.alias = { ...(config.resolve.alias || {}) }
+  config.resolve.alias['@statstrade/web-main'] = join(__dirname, '../web-main/src')
   config.resolve.fallback = {
     ...(config.resolve.fallback || {}),
     worker_threads: false,
@@ -61,6 +62,7 @@ module.exports = () => {
   /** @type {import('next').NextConfig} */
   let config = {
     ...(process.env.STATSTRADE_NEXT_DIST_DIR ? { distDir: process.env.STATSTRADE_NEXT_DIST_DIR } : {}),
+    async redirects() { return [{ source: '/', destination: '/adminweb', permanent: false }, { source: '/sign-in', destination: '/auth/sign-in', permanent: false }] },
     devIndicators: {
       position: 'bottom-right',
     },

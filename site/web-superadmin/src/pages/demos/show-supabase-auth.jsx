@@ -194,7 +194,7 @@ function AuthContent(){
 
 // statstrade-superadmin.pages.demos.show-supabase-auth/Page [230] 
 function Page(){
-  // bdafd2c9-e9a4-4b68-b674-49b17884eb1a
+  // 7ed41570-67b2-40a4-9e85-4d351bff5242
   return (
     <AuthContent/>);
 }

@@ -74,7 +74,7 @@ vitest.describe("PublicProfile",function (){
     );
     let markup = renderToStaticMarkup(themed_profile);
     vitest.expect(pathSpy).toHaveBeenCalled();
-    vitest.expect(markup).toContain("Loading profile");
+    vitest.expect(markup).toContain("role=\"progressbar\"");
     null;
   });
 });

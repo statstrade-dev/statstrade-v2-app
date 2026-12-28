@@ -317,7 +317,7 @@ export function Screen({mode}){
                   })}
                 </div>) : null}
             </div>) : (
-            <Link href="/sign-in">Sign in to claim or join</Link>)}
+            <Link href="/account/sign-in">Sign in to claim or join</Link>)}
         </article>) : ((api.owner.status == "ready") ? (
         <p>This page is unavailable.</p>) : null)) : null}
       {(mode == "dive-manage") ? (

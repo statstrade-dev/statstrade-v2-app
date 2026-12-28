@@ -60,11 +60,11 @@ function poll_loop(impl,conn_id,entry){
       apply_events(impl,entry,body);
       entry["status"] = "live";
       entry["delay"] = 250;
-      return new Promise(function (async_resolve__47614,async_reject__47615){
+      return new Promise(function (async_resolve__45517,async_reject__45518){
         setTimeout(function (){
           Promise.resolve((function (){
             return poll_loop(impl,conn_id,entry);
-          })()).then(async_resolve__47614,async_reject__47615);
+          })()).then(async_resolve__45517,async_reject__45518);
         },0);
       });
     }
@@ -85,11 +85,11 @@ function poll_loop(impl,conn_id,entry){
       }).then(function (_){
         entry["status"] = "connecting";
         if(currentp(impl,conn_id,entry)){
-          return new Promise(function (async_resolve__47626,async_reject__47627){
+          return new Promise(function (async_resolve__45529,async_reject__45530){
             setTimeout(function (){
               Promise.resolve((function (){
                 return poll_loop(impl,conn_id,entry);
-              })()).then(async_resolve__47626,async_reject__47627);
+              })()).then(async_resolve__45529,async_reject__45530);
             },0);
           });
         }
@@ -127,11 +127,11 @@ function poll_loop(impl,conn_id,entry){
     let delay = entry["delay"];
     entry["delay"] = ((delay < 15000) ? (delay * 2) : 30000);
     return addon.backoff(delay,function (){
-      return new Promise(function (async_resolve__47602,async_reject__47603){
+      return new Promise(function (async_resolve__45505,async_reject__45506){
         setTimeout(function (){
           Promise.resolve((function (){
             return poll_loop(impl,conn_id,entry);
-          })()).then(async_resolve__47602,async_reject__47603);
+          })()).then(async_resolve__45505,async_reject__45506);
         },0);
       });
     });
@@ -218,11 +218,11 @@ function subscribe(impl,conn_id,topics){
     }
     entry["task"] = new Promise(function (resolve,reject){
       (function (resolve,reject){
-        new Promise(function (async_resolve__47660,async_reject__47661){
+        new Promise(function (async_resolve__45563,async_reject__45564){
           setTimeout(function (){
             Promise.resolve((function (){
               poll_loop(impl,conn_id,entry).then(resolve).catch(reject);
-            })()).then(async_resolve__47660,async_reject__47661);
+            })()).then(async_resolve__45563,async_reject__45564);
           },0);
         });
       })(resolve,reject);

@@ -2,21 +2,13 @@ import React from 'react'
 
 import * as kd from '@statstrade/edge/lib/xt/lang/common-data.jsx'
 
-import * as page_proxy from '@statstrade/edge/lib/xt/substrate/page-proxy.jsx'
-
-import * as proxy_base from '@statstrade/edge/lib/xt/db/node/proxy-base.jsx'
+import * as worker_runtime from '@statstrade/edge/remote/worker-source.jsx'
 
 import * as kl from '@statstrade/edge/lib/xt/lang/common-lib.jsx'
-
-import * as client_base from '@statstrade/edge/lib/xt/db/node/client-base.jsx'
-
-import * as proxy_supabase from '@statstrade/edge/lib/xt/db/node/proxy-supabase.jsx'
 
 import * as client_supabase from '@statstrade/edge/lib/xt/db/node/client-supabase.jsx'
 
 import * as gs from '@statstrade/edge/global-store.jsx'
-
-import * as proxy_util from '@statstrade/edge/lib/xt/db/node/proxy-util.jsx'
 
 import * as ks from '@statstrade/edge/lib/xt/lang/common-string.jsx'
 
@@ -24,49 +16,81 @@ import * as substrate from '@statstrade/edge/lib/xt/substrate.jsx'
 
 import * as browser_transport from '@statstrade/edge/lib/xt/substrate/transport-browser.jsx'
 
-// statsui.edge.remote.util-supabase/SERVICE_ID [21] 
+// statsui.edge.remote.util-supabase/MEMORY_STORAGE [22] 
+globalThis["statsui_edge_remote_util_supabase$$MEMORY_STORAGE"] = {};
+
+// statsui.edge.remote.util-supabase/safeStorage [23] 
+export function safeStorage(operation,key,value){
+  if(operation == "setItem"){
+    globalThis["statsui_edge_remote_util_supabase$$MEMORY_STORAGE"][key] = value;
+  }
+  if(operation == "removeItem"){
+    delete(
+      globalThis["statsui_edge_remote_util_supabase$$MEMORY_STORAGE"][key]
+    );
+  }
+  try{
+    if(operation == "getItem"){
+      return localStorage.getItem(key) || globalThis["statsui_edge_remote_util_supabase$$MEMORY_STORAGE"][key] || null;
+    }
+    if(operation == "setItem"){
+      localStorage.setItem(key,value);
+    }
+    if(operation == "removeItem"){
+      localStorage.removeItem(key);
+    }
+  }
+  catch(error){
+    if(operation == "getItem"){
+      return globalThis["statsui_edge_remote_util_supabase$$MEMORY_STORAGE"][key] || null;
+    }
+  }
+  return null;
+}
+
+// statsui.edge.remote.util-supabase/SERVICE_ID [33] 
 export var SERVICE_ID = "db/primary";
 
-// statsui.edge.remote.util-supabase/AUTH_SPACE [22] 
+// statsui.edge.remote.util-supabase/AUTH_SPACE [34] 
 export var AUTH_SPACE = "statstrade-web-auth";
 
-// statsui.edge.remote.util-supabase/AUTH_SIGNAL [23] 
+// statsui.edge.remote.util-supabase/AUTH_SIGNAL [35] 
 export var AUTH_SIGNAL = "session.changed";
 
-// statsui.edge.remote.util-supabase/REFRESH_TOKEN_KEY [24] 
+// statsui.edge.remote.util-supabase/REFRESH_TOKEN_KEY [36] 
 export var REFRESH_TOKEN_KEY = "statstrade-web-refresh-token";
 
-// statsui.edge.remote.util-supabase/CLIENTS [25] 
+// statsui.edge.remote.util-supabase/CLIENTS [37] 
 globalThis["statsui_edge_remote_util_supabase$$CLIENTS"] = {};
 
-// statsui.edge.remote.util-supabase/AUTH_LISTENERS [26] 
+// statsui.edge.remote.util-supabase/AUTH_LISTENERS [38] 
 globalThis["statsui_edge_remote_util_supabase$$AUTH_LISTENERS"] = {};
 
-// statsui.edge.remote.util-supabase/AUTH_SUBSCRIPTION [27] 
+// statsui.edge.remote.util-supabase/AUTH_SUBSCRIPTION [39] 
 globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION"] = null;
 
-// statsui.edge.remote.util-supabase/AUTH_SUBSCRIPTION_ID [28] 
+// statsui.edge.remote.util-supabase/AUTH_SUBSCRIPTION_ID [40] 
 globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION_ID"] = "statstrade-auth-session";
 
-// statsui.edge.remote.util-supabase/RUNTIME_GENERATION [29] 
+// statsui.edge.remote.util-supabase/RUNTIME_GENERATION [41] 
 globalThis["statsui_edge_remote_util_supabase$$RUNTIME_GENERATION"] = 0;
 
-// statsui.edge.remote.util-supabase/WEB_AUTH_CLIENT [30] 
+// statsui.edge.remote.util-supabase/WEB_AUTH_CLIENT [42] 
 globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"] = null;
 
-// statsui.edge.remote.util-supabase/WEB_DATA_CLIENT [31] 
+// statsui.edge.remote.util-supabase/WEB_DATA_CLIENT [43] 
 globalThis["statsui_edge_remote_util_supabase$$WEB_DATA_CLIENT"] = null;
 
-// statsui.edge.remote.util-supabase/WEB_AUTH_QUERY_CLIENT [32] 
+// statsui.edge.remote.util-supabase/WEB_AUTH_QUERY_CLIENT [44] 
 globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_QUERY_CLIENT"] = null;
 
-// statsui.edge.remote.util-supabase/WEB_AUTH_CLEAR_SESSION [33] 
+// statsui.edge.remote.util-supabase/WEB_AUTH_CLEAR_SESSION [45] 
 globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLEAR_SESSION"] = null;
 
-// statsui.edge.remote.util-supabase/AuthEntryContext [34] 
+// statsui.edge.remote.util-supabase/AuthEntryContext [46] 
 export var AuthEntryContext = React.createContext(null);
 
-// statsui.edge.remote.util-supabase/newEntry [36] 
+// statsui.edge.remote.util-supabase/newEntry [48] 
 export function newEntry(instance,params){
   return {
     "instance":instance,
@@ -80,7 +104,7 @@ export function newEntry(instance,params){
   };
 }
 
-// statsui.edge.remote.util-supabase/unsyncEntry [48] 
+// statsui.edge.remote.util-supabase/unsyncEntry [60] 
 export async function unsyncEntry(entry){
   if(null == entry){
     return true;
@@ -102,7 +126,7 @@ export async function unsyncEntry(entry){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/createParams [65] 
+// statsui.edge.remote.util-supabase/createParams [77] 
 export function createParams(input = {}){
   let params = {
     "url":input["url"] || process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -115,23 +139,23 @@ export function createParams(input = {}){
   return params;
 }
 
-// statsui.edge.remote.util-supabase/getEntry [74] 
+// statsui.edge.remote.util-supabase/getEntry [86] 
 export function getEntry(client_id = "default"){
   return globalThis["statsui_edge_remote_util_supabase$$CLIENTS"][client_id];
 }
 
-// statsui.edge.remote.util-supabase/createClient [79] 
+// statsui.edge.remote.util-supabase/createClient [91] 
 export function createClient(params){
   let config = params || {};
   return substrate.node_create({"id":config["client_id"] || "statstrade-shared-client"});
 }
 
-// statsui.edge.remote.util-supabase/getDefaultClient [86] 
+// statsui.edge.remote.util-supabase/getDefaultClient [98] 
 export function getDefaultClient(client_id = "default"){
   return getEntry(client_id);
 }
 
-// statsui.edge.remote.util-supabase/getClient [91] 
+// statsui.edge.remote.util-supabase/getClient [103] 
 export function getClient(client_id = "default",params){
   let entry = getEntry(client_id);
   let config = Object.assign({},params || {},{"client_id":client_id});
@@ -149,7 +173,7 @@ export function getClient(client_id = "default",params){
   return entry["instance"];
 }
 
-// statsui.edge.remote.util-supabase/workerConfig [112] 
+// statsui.edge.remote.util-supabase/workerConfig [124] 
 export function workerConfig(input = {}){
   let params = createParams(input);
   let url = new URL(params["url"]);
@@ -168,28 +192,16 @@ export function workerConfig(input = {}){
             "token":params["token"]
           }
       },
-    "caching":{"type":"sqlite","defaults":{"filename":":memory:"}}
+    "caching":{"type":"memory","defaults":{}}
   };
 }
 
-// statsui.edge.remote.util-supabase/connectProxyNode [134] 
+// statsui.edge.remote.util-supabase/connectProxyNode [146] 
 export async function connectProxyNode(client,config){
-  page_proxy.install(client);
-  proxy_base.init_proxy_handlers(client);
-  proxy_supabase.init_proxy_handlers(client);
-  let connection = await browser_transport.connect_sharedworker(client,{
-    "transport_id":"worker",
-    "source":browser_transport.sharedworker_url_source("/workers/web.sharedworker.js",{
-        "type":"module",
-        "name":config.worker_name || process.env.NEXT_PUBLIC_SHAREDWORKER_NAME || "statstrade-shared-worker"
-      })
-  });
-  proxy_util.set_default_transport(client,connection["transport_id"]);
-  let init_result = await client_base.kernel_init(client,config,{},{},{});
-  return {"connection":connection,"init":init_result};
+  return await worker_runtime.connectNode(client,config,"/workers/web.sharedworker.js");
 }
 
-// statsui.edge.remote.util-supabase/markClientReady [153] 
+// statsui.edge.remote.util-supabase/markClientReady [151] 
 export function markClientReady(client_id = "default",connection = null){
   let entry = getEntry(client_id);
   if(!entry){
@@ -206,7 +218,7 @@ export function markClientReady(client_id = "default",connection = null){
   return entry["instance"];
 }
 
-// statsui.edge.remote.util-supabase/markClientFailed [171] 
+// statsui.edge.remote.util-supabase/markClientFailed [169] 
 export function markClientFailed(error,client_id = "default"){
   let entry = getEntry(client_id);
   if(!entry){
@@ -222,7 +234,7 @@ export function markClientFailed(error,client_id = "default"){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/publishSession [187] 
+// statsui.edge.remote.util-supabase/publishSession [185] 
 export async function publishSession(client,session,type){
   let result = await substrate.request(
     client,
@@ -232,15 +244,15 @@ export async function publishSession(client,session,type){
     {}
   );
   if(session && session["refresh_token"]){
-    localStorage.setItem(REFRESH_TOKEN_KEY,session["refresh_token"]);
+    safeStorage("setItem",REFRESH_TOKEN_KEY,session["refresh_token"]);
   }
   if(null == session){
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    safeStorage("removeItem",REFRESH_TOKEN_KEY);
   }
   return result;
 }
 
-// statsui.edge.remote.util-supabase/loadInitialSession [203] 
+// statsui.edge.remote.util-supabase/loadInitialSession [200] 
 export async function loadInitialSession(client){
   let impersonation_response = null;
   if(!(process.env.NEXT_PUBLIC_IMPERSONATION_ENABLED == "false")){
@@ -268,7 +280,8 @@ export async function loadInitialSession(client){
     return await publishSession(client,delegated_session,"SIGNED_IN");
   }
   let params = new URLSearchParams(window.location["hash"].slice(1));
-  let callback_access_token = params.get("access_token");
+  let member_recovery = (params.get("type") == "recovery") && !window.location.pathname.startsWith("/auth/");
+  let callback_access_token = !member_recovery && params.get("access_token");
   let callback_refresh_token = params.get("refresh_token");
   if(callback_access_token && callback_refresh_token){
     let expires_in = parseInt(params.get("expires_in") || "3600");
@@ -294,7 +307,7 @@ export async function loadInitialSession(client){
       throw new Error("The sign-in response did not include a user.");
     }
     await publishSession(client,callback_session,"SIGNED_IN");
-    localStorage.setItem(REFRESH_TOKEN_KEY,callback_refresh_token);
+    safeStorage("setItem",REFRESH_TOKEN_KEY,callback_refresh_token);
     window.history.replaceState(
       window.history.state,
       "",
@@ -303,7 +316,7 @@ export async function loadInitialSession(client){
     return callback_session;
   }
   let session = await client_supabase.current_session(client,SERVICE_ID,{});
-  let refresh_token = (session && session["refresh_token"]) || localStorage.getItem(REFRESH_TOKEN_KEY);
+  let refresh_token = (session && session["refresh_token"]) || safeStorage("getItem",REFRESH_TOKEN_KEY);
   let refresh_at = (Date.now() / 1000) + 180;
   if(refresh_token && ((null == session) || (null == session["expires_at"]) || (session["expires_at"] <= refresh_at))){
     try{
@@ -318,7 +331,7 @@ export async function loadInitialSession(client){
   return session;
 }
 
-// statsui.edge.remote.util-supabase/connectClient [271] 
+// statsui.edge.remote.util-supabase/connectClient [270] 
 export async function connectClient(client_id = "default",params){
   let client = getClient(client_id,params);
   let entry = getEntry(client_id);
@@ -331,8 +344,8 @@ export async function connectClient(client_id = "default",params){
   let connect_fn = async function (){
     try{
       let state = await connectProxyNode(client,workerConfig(entry["params"]));
-      markClientReady(client_id,state);
       await loadInitialSession(client);
+      markClientReady(client_id,state);
       return state;
     }
     catch(error){
@@ -353,7 +366,7 @@ export async function connectClient(client_id = "default",params){
   }
 }
 
-// statsui.edge.remote.util-supabase/unsubscribeWorkerAuthEvents [305] 
+// statsui.edge.remote.util-supabase/unsubscribeWorkerAuthEvents [304] 
 export async function unsubscribeWorkerAuthEvents(client){
   if(null == globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION"]){
     return false;
@@ -378,7 +391,7 @@ export async function unsubscribeWorkerAuthEvents(client){
   }
 }
 
-// statsui.edge.remote.util-supabase/resetClients [326] 
+// statsui.edge.remote.util-supabase/resetClients [325] 
 export async function resetClients(){
   let client_ids = Object.keys(globalThis["statsui_edge_remote_util_supabase$$CLIENTS"]);
   if(globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION"] && globalThis["statsui_edge_remote_util_supabase$$CLIENTS"]["default"] && globalThis["statsui_edge_remote_util_supabase$$CLIENTS"]["default"]["ready"]){
@@ -414,7 +427,7 @@ export async function resetClients(){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/SharedWorkerRuntime [362] 
+// statsui.edge.remote.util-supabase/SharedWorkerRuntime [361] 
 export function SharedWorkerRuntime({children,enabled}){
   React.useEffect(function (){
     if(enabled == false){
@@ -446,7 +459,7 @@ export function SharedWorkerRuntime({children,enabled}){
   return children;
 }
 
-// statsui.edge.remote.util-supabase/awaitClient [392] 
+// statsui.edge.remote.util-supabase/awaitClient [391] 
 export async function awaitClient(client_id = "default"){
   if(globalThis["statsui_edge_remote_util_supabase$$WEB_DATA_CLIENT"]){
     return globalThis["statsui_edge_remote_util_supabase$$WEB_DATA_CLIENT"];
@@ -467,7 +480,7 @@ export async function awaitClient(client_id = "default"){
   });
 }
 
-// statsui.edge.remote.util-supabase/awaitAuthClient [413] 
+// statsui.edge.remote.util-supabase/awaitAuthClient [412] 
 export async function awaitAuthClient(client_id = "default"){
   if(globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"]){
     return globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"];
@@ -475,7 +488,7 @@ export async function awaitAuthClient(client_id = "default"){
   return await awaitClient(client_id);
 }
 
-// statsui.edge.remote.util-supabase/setWebAuthRuntime [420] 
+// statsui.edge.remote.util-supabase/setWebAuthRuntime [419] 
 export function setWebAuthRuntime(client,query_client,clear_session){
   globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"] = client;
   globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_QUERY_CLIENT"] = query_client;
@@ -483,13 +496,13 @@ export function setWebAuthRuntime(client,query_client,clear_session){
   return client;
 }
 
-// statsui.edge.remote.util-supabase/setWebDataClient [428] 
+// statsui.edge.remote.util-supabase/setWebDataClient [427] 
 export function setWebDataClient(client){
   globalThis["statsui_edge_remote_util_supabase$$WEB_DATA_CLIENT"] = client;
   return client;
 }
 
-// statsui.edge.remote.util-supabase/resetWebRuntime [434] 
+// statsui.edge.remote.util-supabase/resetWebRuntime [433] 
 export function resetWebRuntime(){
   globalThis["statsui_edge_remote_util_supabase$$WEB_DATA_CLIENT"] = null;
   globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"] = null;
@@ -498,7 +511,7 @@ export function resetWebRuntime(){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/notifyWebAuthChanged [443] 
+// statsui.edge.remote.util-supabase/notifyWebAuthChanged [442] 
 export async function notifyWebAuthChanged(){
   if(globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_QUERY_CLIENT"]){
     await globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_QUERY_CLIENT"].invalidateQueries({"queryKey":["web-auth-entry"]});
@@ -506,14 +519,14 @@ export async function notifyWebAuthChanged(){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/publishOrStoreSession [451] 
+// statsui.edge.remote.util-supabase/publishOrStoreSession [450] 
 export async function publishOrStoreSession(client,session,type){
   if(client == globalThis["statsui_edge_remote_util_supabase$$WEB_AUTH_CLIENT"]){
     if(session && session["refresh_token"]){
-      localStorage.setItem(REFRESH_TOKEN_KEY,session["refresh_token"]);
+      safeStorage("setItem",REFRESH_TOKEN_KEY,session["refresh_token"]);
     }
     if((null == session) || (null == session["refresh_token"])){
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
+      safeStorage("removeItem",REFRESH_TOKEN_KEY);
     }
     await notifyWebAuthChanged();
     return session;
@@ -523,7 +536,7 @@ export async function publishOrStoreSession(client,session,type){
   }
 }
 
-// statsui.edge.remote.util-supabase/setSession [465] 
+// statsui.edge.remote.util-supabase/setSession [463] 
 export async function setSession(session,options = {}){
   let client = await awaitClient();
   let result = await substrate.request(
@@ -534,15 +547,15 @@ export async function setSession(session,options = {}){
     {}
   );
   if(session && session["refresh_token"]){
-    localStorage.setItem(REFRESH_TOKEN_KEY,session["refresh_token"]);
+    safeStorage("setItem",REFRESH_TOKEN_KEY,session["refresh_token"]);
   }
   if((null == session) && options["clear_refresh"]){
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    safeStorage("removeItem",REFRESH_TOKEN_KEY);
   }
   return result;
 }
 
-// statsui.edge.remote.util-supabase/signInWithPassword [483] 
+// statsui.edge.remote.util-supabase/signInWithPassword [480] 
 export async function signInWithPassword(client,credentials,options = {}){
   try{
     let active_client = await awaitAuthClient();
@@ -558,7 +571,7 @@ export async function signInWithPassword(client,credentials,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/signUp [497] 
+// statsui.edge.remote.util-supabase/signUp [494] 
 export async function signUp(client,credentials,options = {}){
   try{
     let active_client = await awaitAuthClient();
@@ -574,7 +587,7 @@ export async function signUp(client,credentials,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/signOut [511] 
+// statsui.edge.remote.util-supabase/signOut [508] 
 export async function signOut(client,options = {}){
   try{
     let active_client = await awaitAuthClient();
@@ -606,31 +619,44 @@ export async function signOut(client,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/signInWithOAuth [536] 
+// statsui.edge.remote.util-supabase/oauthAuthorizeUrl [533] 
+export function oauthAuthorizeUrl(client,options){
+  let provider = options["provider"];
+  if(!((typeof provider) == "string") || !/^[a-z][a-z0-9_-]*$/.test(provider)){
+    throw new Error("Choose a valid sign-in provider.");
+  }
+  let entry = Object.values(globalThis["statsui_edge_remote_util_supabase$$CLIENTS"]).find(function (value){
+    return value.instance == client;
+  });
+  let base = (entry && entry.params.url) || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  let target = new URL(base.replace(new RegExp("/$",""),"") + "/auth/v1/authorize");
+  let auth_options = options["options"] || {};
+  target.searchParams.set("provider",provider);
+  target.searchParams.set(
+    "redirect_to",
+    auth_options.redirectTo || window.location.origin
+  );
+  if(auth_options.scopes){
+    target.searchParams.set("scopes",auth_options.scopes);
+  }
+  return target.href;
+}
+
+// statsui.edge.remote.util-supabase/signInWithOAuth [551] 
 export async function signInWithOAuth(client,options){
   try{
-    let active_client = await awaitAuthClient();
-    let provider = options["provider"];
-    let auth_options = options["options"] || {};
-    let redirect_to = auth_options["redirectTo"] || window.location.origin;
-    let result = await client_supabase.authorize(
-      active_client,
-      SERVICE_ID,
-      {"provider":provider,"redirect_to":redirect_to},
-      {}
-    );
-    let response_url = result["url"] || result["data"]["url"];
-    if(response_url){
-      window.location.assign(response_url);
+    let url = oauthAuthorizeUrl(client,options);
+    if(!(options.options && options.options.skipBrowserRedirect)){
+      window.location.assign(url);
     }
-    return {"data":result,"error":null};
+    return {"data":{"provider":options.provider,"url":url},"error":null};
   }
   catch(error){
     return {"data":null,"error":error};
   }
 }
 
-// statsui.edge.remote.util-supabase/resetPasswordForEmail [555] 
+// statsui.edge.remote.util-supabase/resetPasswordForEmail [562] 
 export async function resetPasswordForEmail(client,email,options = {}){
   try{
     let active_client = await awaitAuthClient();
@@ -645,7 +671,7 @@ export async function resetPasswordForEmail(client,email,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/updateUser [570] 
+// statsui.edge.remote.util-supabase/updateUser [577] 
 export async function updateUser(client,attributes,options = {}){
   try{
     let active_client = await awaitAuthClient();
@@ -663,7 +689,7 @@ export async function updateUser(client,attributes,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/callRemote [587] 
+// statsui.edge.remote.util-supabase/callRemote [594] 
 export async function callRemote(fstr,margs,options = {}){
   let client = await awaitClient();
   let headers = Object.assign({},options["headers"] || {});
@@ -678,7 +704,7 @@ export async function callRemote(fstr,margs,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/callRemoteDebug [601] 
+// statsui.edge.remote.util-supabase/callRemoteDebug [608] 
 export async function callRemoteDebug(fstr,margs,options = {}){
   let client = await awaitClient();
   let headers = Object.assign({},options["headers"] || {});
@@ -693,7 +719,7 @@ export async function callRemoteDebug(fstr,margs,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/callGraphql [615] 
+// statsui.edge.remote.util-supabase/callGraphql [622] 
 export async function callGraphql(query,variables = {}){
   let client = await awaitClient();
   try{
@@ -708,7 +734,7 @@ export async function callGraphql(query,variables = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/postgrestValue [634] 
+// statsui.edge.remote.util-supabase/postgrestValue [641] 
 export function postgrestValue(value,quote_string = false){
   if(null == value){
     return "null";
@@ -722,7 +748,7 @@ export function postgrestValue(value,quote_string = false){
   return JSON.stringify(value);
 }
 
-// statsui.edge.remote.util-supabase/buildQuery [645] 
+// statsui.edge.remote.util-supabase/buildQuery [652] 
 export function buildQuery(spec){
   let params = new URLSearchParams();
   if(spec["select"]){
@@ -752,7 +778,7 @@ export function buildQuery(spec){
   return params.toString();
 }
 
-// statsui.edge.remote.util-supabase/queryTable [677] 
+// statsui.edge.remote.util-supabase/queryTable [684] 
 export async function queryTable(table,spec,options = {}){
   let client = await awaitClient();
   let headers = Object.assign({},options["headers"] || {});
@@ -789,17 +815,17 @@ export async function queryTable(table,spec,options = {}){
   }
 }
 
-// statsui.edge.remote.util-supabase/authHref [704] 
+// statsui.edge.remote.util-supabase/authHref [711] 
 export function authHref(prefix,route){
   return (prefix ? (prefix + "/") : "/") + route;
 }
 
-// statsui.edge.remote.util-supabase/authRedirectTo [709] 
+// statsui.edge.remote.util-supabase/authRedirectTo [716] 
 export function authRedirectTo(configured,origin){
   return configured || origin;
 }
 
-// statsui.edge.remote.util-supabase/getSession [714] 
+// statsui.edge.remote.util-supabase/getSession [721] 
 export async function getSession(){
   try{
     let client = await awaitAuthClient();
@@ -811,7 +837,7 @@ export async function getSession(){
   }
 }
 
-// statsui.edge.remote.util-supabase/getUser [724] 
+// statsui.edge.remote.util-supabase/getUser [731] 
 export async function getUser(){
   try{
     let client = await awaitAuthClient();
@@ -823,7 +849,7 @@ export async function getUser(){
   }
 }
 
-// statsui.edge.remote.util-supabase/initLocal [734] 
+// statsui.edge.remote.util-supabase/initLocal [741] 
 export async function initLocal(){
   let result = await getSession();
   if(null == result["error"]){
@@ -832,11 +858,11 @@ export async function initLocal(){
   return gs.getStore(["account"]);
 }
 
-// statsui.edge.remote.util-supabase/getLocalStore [742] 
+// statsui.edge.remote.util-supabase/getLocalStore [749] 
 export function getLocalStore(storage_key){
   let stored = null;
   try{
-    stored = localStorage.getItem(storage_key);
+    stored = safeStorage("getItem",storage_key);
     if(stored){
       try{
         stored = JSON.parse(stored);
@@ -852,13 +878,13 @@ export function getLocalStore(storage_key){
   return stored;
 }
 
-// statsui.edge.remote.util-supabase/getCurrentUserId [755] 
+// statsui.edge.remote.util-supabase/getCurrentUserId [762] 
 export async function getCurrentUserId(){
   let result = await getUser();
   return kd.get_in(result,["data","user","id"]);
 }
 
-// statsui.edge.remote.util-supabase/notifyAuthListeners [761] 
+// statsui.edge.remote.util-supabase/notifyAuthListeners [768] 
 export function notifyAuthListeners(event){
   let event_type = event["type"] || "SESSION_CHANGED";
   let session = event["session"];
@@ -894,7 +920,7 @@ export function notifyAuthListeners(event){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/subscribeWorkerAuthEvents [788] 
+// statsui.edge.remote.util-supabase/subscribeWorkerAuthEvents [795] 
 export async function subscribeWorkerAuthEvents(client){
   if(null == globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION"]){
     let setup = async function (){
@@ -916,7 +942,7 @@ export async function subscribeWorkerAuthEvents(client){
   return await globalThis["statsui_edge_remote_util_supabase$$AUTH_SUBSCRIPTION"];
 }
 
-// statsui.edge.remote.util-supabase/addListeners [812] 
+// statsui.edge.remote.util-supabase/addListeners [819] 
 export function addListeners(listeners,client = getClient()){
   let listener_id = "auth-listener-" + Date.now() + "-" + Math.random();
   globalThis["statsui_edge_remote_util_supabase$$AUTH_LISTENERS"][listener_id] = listeners;
@@ -937,7 +963,7 @@ export function addListeners(listeners,client = getClient()){
   return listener_id;
 }
 
-// statsui.edge.remote.util-supabase/removeSubscription [829] 
+// statsui.edge.remote.util-supabase/removeSubscription [836] 
 export async function removeSubscription(client,subscription){
   if(null == subscription){
     return false;
@@ -951,7 +977,7 @@ export async function removeSubscription(client,subscription){
   return true;
 }
 
-// statsui.edge.remote.util-supabase/useListeners [839] 
+// statsui.edge.remote.util-supabase/useListeners [846] 
 export function useListeners(listeners,client = getClient(),enabled = true){
   React.useEffect(function (){
     if(enabled){
@@ -964,7 +990,7 @@ export function useListeners(listeners,client = getClient(),enabled = true){
   },[client,enabled]);
 }
 
-// statsui.edge.remote.util-supabase/useStoreSync [852] 
+// statsui.edge.remote.util-supabase/useStoreSync [859] 
 export function useStoreSync(client = getClient()){
   let [session,setSession] = React.useState(null);
   useListeners({
@@ -976,7 +1002,7 @@ export function useStoreSync(client = getClient()){
   return [session,setSession];
 }
 
-// statsui.edge.remote.util-supabase/useListenSession [863] 
+// statsui.edge.remote.util-supabase/useListenSession [870] 
 export function useListenSession(client = getClient()){
   let auth_entry = React.useContext(AuthEntryContext);
   let use_worker = null == auth_entry;
@@ -999,12 +1025,12 @@ export function useListenSession(client = getClient()){
   return [session,setSession,loaded];
 }
 
-// statsui.edge.remote.util-supabase/useListenPrint [884] 
+// statsui.edge.remote.util-supabase/useListenPrint [891] 
 export function useListenPrint(client = getClient()){
   useListeners({"onAll":console.log},client);
 }
 
-// statsui.edge.remote.util-supabase/wrapProcess [889] 
+// statsui.edge.remote.util-supabase/wrapProcess [896] 
 export async function wrapProcess(f){
   let client = await awaitClient();
   let result = await f(client);
@@ -1014,7 +1040,7 @@ export async function wrapProcess(f){
   return result;
 }
 
-// statsui.edge.remote.util-supabase/fileUpload [898] 
+// statsui.edge.remote.util-supabase/fileUpload [905] 
 export async function fileUpload({file_raw,file_path,bucket,options = {}}){
   try{
     let client = await awaitClient();
@@ -1026,16 +1052,16 @@ export async function fileUpload({file_raw,file_path,bucket,options = {}}){
   }
 }
 
-// statsui.edge.remote.util-supabase/getPublicUrl [909] 
+// statsui.edge.remote.util-supabase/getPublicUrl [916] 
 export function getPublicUrl(bucket,object_path){
   let parts = object_path.split("/");
   let encoded = parts.map(function (part){
     return encodeURIComponent(part);
   });
-  return process.env.NEXT_PUBLIC_SUPABASE_URL.replace(new RegExp("/$"),"") + "/storage/v1/object/public/" + encodeURIComponent(bucket) + "/" + encoded.join("/");
+  return process.env.NEXT_PUBLIC_SUPABASE_URL.replace(new RegExp("/$",""),"") + "/storage/v1/object/public/" + encodeURIComponent(bucket) + "/" + encoded.join("/");
 }
 
-// statsui.edge.remote.util-supabase/toSelect [920] 
+// statsui.edge.remote.util-supabase/toSelect [927] 
 export function toSelect(spec){
   if(kl.is_arrayp(spec)){
     return ks.join(",",spec);

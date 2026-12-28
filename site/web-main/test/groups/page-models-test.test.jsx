@@ -19,14 +19,14 @@ vitest.describe("visual-language route coverage",function (){
   });
   vitest.it("handles detail pages, sign-in callback fragments and organisation creation",function (){
     vitest.expect(
-      visual.activeLink("/manage","/manage#access_token=local-test")
+      visual.activeLink("/admin","/admin#access_token=local-test")
     ).toBe(true);
-    vitest.expect(visual.activeLink("/manage","/manage?create=1")).toBe(false);
-    vitest.expect(visual.activeLink("/manage?create=1","/manage?create=1")).toBe(true);
+    vitest.expect(visual.activeLink("/admin","/admin?create=1")).toBe(false);
+    vitest.expect(visual.activeLink("/admin?create=1","/admin?create=1")).toBe(true);
     vitest.expect(visual.activeLink("/newsroom","/newsroom/article-id")).toBe(true);
     vitest.expect(visual.activeLink("/forecasts","/questions/topic-id")).toBe(true);
     vitest.expect(
-      visual.activeLink("/manage/reputation","/manage/reputation/budgets")
+      visual.activeLink("/admin/reputation","/admin/reputation/budgets")
     ).toBe(false);
   });
 });
@@ -40,9 +40,9 @@ vitest.describe("web-main route models",function (){
       "/u/[handle]",
       "/newsroom",
       "/newsroom/[publication_id]",
-      "/manage",
-      "/manage/reputation",
-      "/manage/reputation/budgets",
+      "/admin",
+      "/admin/reputation",
+      "/admin/reputation/budgets",
       "/questions/[topic_id]",
       "/about/privacy",
       "/sign-in"

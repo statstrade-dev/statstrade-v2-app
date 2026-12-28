@@ -1,4 +1,4 @@
-// StatsTrade site SharedWorker; site maps are loaded through kernel-init.
+// Statstrade site SharedWorker; site maps are loaded through kernel-init.
 import sqlite3InitModule from './sqlite-wasm/index.mjs'
 
 function xt_lang_common_data$$is_emptyp(res){

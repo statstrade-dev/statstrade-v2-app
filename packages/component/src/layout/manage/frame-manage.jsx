@@ -371,7 +371,7 @@ export function ManagerSidebar({collapsed,hideNav,isEmpty,onToggleSidebar}){
                   </T.Text>) : null}
                 <T.YStack gap="$1">
                   {group.items.map(function (item){
-                    let isActive = (item.path == "/manage") ? (pathname == "/manage") : pathname.startsWith(item.path);
+                    let isActive = (item.path == "/admin") ? (pathname == "/admin") : pathname.startsWith(item.path);
                     return (
                       <SidebarTooltipWrapper key={item.id} label={item.label} collapsed={collapsed}>
                         <T.Button
@@ -447,8 +447,8 @@ export function LayoutManage({children}){
   let router = ui_router.useRouter();
   let pathname = ui_router.usePathname();
   React.useEffect(function (){
-    if(isEmpty && (pathname !== "/manage")){
-      router.push("/manage");
+    if(isEmpty && (pathname !== "/admin")){
+      router.push("/admin");
     }
   },[isEmpty,pathname]);
   return (

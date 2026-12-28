@@ -8,10 +8,12 @@ import * as global_store from '@statstrade/edge/global-store.jsx'
 
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
-// statstrade-web.feature.reputation.screen/styles [11] 
+import * as public_summary from '@statstrade/feature/reputation/public-summary.jsx'
+
+// statstrade-web.feature.reputation.screen/styles [12] 
 export var styles = "\n.rep{--accent:#b7193e;max-width:1200px;margin:0 auto;padding:32px 24px 72px;color:var(--color,#22212b);font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}\n.rep *{box-sizing:border-box}.rep button,.rep input,.rep select,.rep textarea{font:inherit}.rep a{color:var(--accent)}\n.rep h1{font-size:32px;letter-spacing:-1px;margin:8px 0}.rep h2{font-size:21px;margin:0 0 16px}.rep h3{font-size:16px;margin:0 0 8px}.rep p{line-height:1.6;margin:8px 0}.rep small,.rep .muted{color:#6c6878;font-size:13px}.rep .eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:700}\n.rep .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.rep .between{justify-content:space-between}.rep .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.rep .two{grid-template-columns:repeat(2,minmax(0,1fr))}.rep .card{padding:22px;border:1px solid #e5e1e7;border-radius:12px;background:var(--background,#fff);min-width:0}.rep .section{margin-top:28px}.rep .banner{padding:14px 18px;background:#fff6e8;color:#624512;border:1px solid #efddb9;border-radius:10px;margin-bottom:24px}.rep .notice{padding:14px 18px;background:#f5f3f7;border-radius:8px;color:#55515e}.rep .error{color:#a11136;background:#fff0f3;padding:12px;border-radius:8px}.rep .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid #e5e1e7;gap:4px;margin:24px 0}.rep .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:14px 16px;color:inherit;cursor:pointer}.rep .tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:700}\n.rep label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}.rep input:not([type=checkbox]),.rep select,.rep textarea{width:100%;padding:10px 12px;border:1px solid #c9c3ce;border-radius:6px;background:var(--background,#fff);color:inherit}.rep textarea{min-height:74px}.rep button:disabled{cursor:not-allowed;opacity:.55}.rep .badge{display:inline-block;border:1px solid #ddd7e2;border-radius:20px;padding:4px 10px;font-size:11px;white-space:nowrap}.rep .amount{font-size:27px;font-weight:700;letter-spacing:-.5px}.rep .stat{padding:12px 0}.rep .bar{height:5px;border-radius:5px;background:#eee9ef;overflow:hidden;margin:12px 0}.rep .fill{height:100%;background:var(--accent)}.rep .list-row{padding:16px 0;border-top:1px solid #eee9ef}.rep .receipt{max-width:640px;margin:24px auto}.rep .receipt-header{padding:24px;background:#f9edf1;border-radius:9px;margin-bottom:16px;color:#8e1231}.rep .empty{padding:36px 20px;text-align:center;border:1px dashed #d7d0dd;border-radius:10px}.rep .link-button{border:0;background:none;padding:0;text-align:left;color:var(--accent);cursor:pointer}.rep .checkbox{display:flex;gap:8px;align-items:center;margin:12px 0}.rep :focus-visible{outline:3px solid #a43b62;outline-offset:3px}.rep .pair{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #eee9ef}.rep .full{grid-column:1/-1}.rep .subtle{background:#faf8fb}.rep .delta{color:#22744b}.rep .brand-picker{min-width:180px}\n@media(max-width:760px){.rep{padding:20px 14px 50px}.rep h1{font-size:26px}.rep .grid,.rep .two{grid-template-columns:1fr}.rep .tabs button{padding:12px 9px;font-size:13px}.rep .card{padding:17px}.rep .row.between{align-items:flex-start}}\n";
 
-// statstrade-web.feature.reputation.screen/Button [20] 
+// statstrade-web.feature.reputation.screen/Button [21] 
 export function Button({children,onPress,disabled,secondary,ariaLabel}){
   return (
     <button
@@ -23,13 +25,13 @@ export function Button({children,onPress,disabled,secondary,ariaLabel}){
     </button>);
 }
 
-// statstrade-web.feature.reputation.screen/Empty [24] 
+// statstrade-web.feature.reputation.screen/Empty [25] 
 export function Empty({title,text}){
   return (
     <div className="empty"><h3>{title}</h3><p className="muted">{text}</p></div>);
 }
 
-// statstrade-web.feature.reputation.screen/Receipt [27] 
+// statstrade-web.feature.reputation.screen/Receipt [28] 
 export function Receipt({award,brand,onClose}){
   return (
     <section className="card receipt" aria-label="Award receipt">
@@ -80,7 +82,7 @@ export function Receipt({award,brand,onClose}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/MemberProfile [38] 
+// statstrade-web.feature.reputation.screen/MemberProfile [39] 
 export function MemberProfile({data,configuration}){
   let [selected,setSelected] = React.useState(null);
   let [receipt,setReceipt] = React.useState(null);
@@ -162,7 +164,7 @@ export function MemberProfile({data,configuration}){
                           }));
                         }}>View contributing award
                     </Button>) : (
-                    <a href={"/questions/" + h.question_id}>View prediction</a>)}
+                    <a href={"/topics/" + h.question_id}>View prediction</a>)}
                 </div>);
             })}
           </div>) : (
@@ -245,6 +247,7 @@ export function MemberProfile({data,configuration}){
               </div>)}
           </div>);
       })}
+      <public_summary.ScopeBreakdown summary={data.reputation_breakdown}/>
       <h2 className="section">Recent awards</h2>
       {(ownAwards.length == 0) ? (
         <Empty
@@ -270,7 +273,7 @@ export function MemberProfile({data,configuration}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/CategoryEditor [81] 
+// statstrade-web.feature.reputation.screen/CategoryEditor [83] 
 export function CategoryEditor({value,categories,tokens,configs,onSave,onCancel}){
   let [form,setForm] = React.useState(value);
   let [error,setError] = React.useState(null);
@@ -411,7 +414,7 @@ export function CategoryEditor({value,categories,tokens,configs,onSave,onCancel}
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/Categories [102] 
+// statstrade-web.feature.reputation.screen/Categories [104] 
 export function Categories({configuration,setConfiguration,data,canEdit}){
   let [editing,setEditing] = React.useState(null);
   function update(rows){
@@ -530,7 +533,7 @@ export function Categories({configuration,setConfiguration,data,canEdit}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/Points [125] 
+// statstrade-web.feature.reputation.screen/Points [127] 
 export function Points({data}){
   return (
     <section>
@@ -541,7 +544,7 @@ export function Points({data}){
             A point type and its playable context identify a balance. Category labels do not create new balances.
           </p>
         </div>
-        <a href="/manage/tokens">Manage brand tokens →</a>
+        <a href="/admin/tokens">Manage brand tokens →</a>
       </div>
       {(data.configs.length == 0) ? (
         <Empty
@@ -578,7 +581,7 @@ export function Points({data}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/Rules [137] 
+// statstrade-web.feature.reputation.screen/Rules [139] 
 export function Rules({configuration,setConfiguration,canEdit,onActivate}){
   let [name,setName] = React.useState("");
   let [category,setCategory] = React.useState("");
@@ -717,7 +720,7 @@ export function Rules({configuration,setConfiguration,canEdit,onActivate}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/Awards [169] 
+// statstrade-web.feature.reputation.screen/Awards [171] 
 export function Awards({data}){
   let [receipt,setReceipt] = React.useState(null);
   let [recipient,setRecipient] = React.useState("");
@@ -751,7 +754,7 @@ export function Awards({data}){
     <section>
       <h2>Awards & budgets</h2>
       {data.grantReward ? (
-        <a href="/manage/reputation/budgets">Manage budgets</a>) : null}
+        <a href="/admin/reputation/budgets">Manage budgets</a>) : null}
       <div className="grid section">
         {data.budgets.map(function (b){
           return (
@@ -935,7 +938,7 @@ export function Awards({data}){
     </section>);
 }
 
-// statstrade-web.feature.reputation.screen/ReputationWorkspace [222] 
+// statstrade-web.feature.reputation.screen/ReputationWorkspace [224] 
 export function ReputationWorkspace({data,preview,onSave}){
   let [view,setView] = React.useState("manage");
   let [activeTab,setTab] = React.useState("categories");
@@ -1107,7 +1110,7 @@ export function ReputationWorkspace({data,preview,onSave}){
     </div>);
 }
 
-// statstrade-web.feature.reputation.screen/LiveReputationPage [281] 
+// statstrade-web.feature.reputation.screen/LiveReputationPage [283] 
 export function LiveReputationPage(){
   let api = page_api.usePageApi("reputation");
   let [organisation] = global_store.useStore(["context","organisation"]);
@@ -1192,7 +1195,7 @@ export function LiveReputationPage(){
         }}/>);
 }
 
-// statstrade-web.feature.reputation.screen/ReputationPreview [302] 
+// statstrade-web.feature.reputation.screen/ReputationPreview [304] 
 export function ReputationPreview(){
   let sample = React.useMemo(function (){
     return model.preview_data();
@@ -1201,7 +1204,7 @@ export function ReputationPreview(){
     <ReputationWorkspace data={sample} preview={true}/>);
 }
 
-// statstrade-web.feature.reputation.screen/ReputationPage [306] 
+// statstrade-web.feature.reputation.screen/ReputationPage [308] 
 export function ReputationPage({preview}){
   return preview ? (
     <ReputationPreview/>) : (

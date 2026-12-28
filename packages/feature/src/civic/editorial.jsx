@@ -1,5 +1,7 @@
 import React from 'react'
 
+import * as research from '@statstrade/feature/civic/storyline-research.jsx'
+
 import * as civic from '@statstrade/feature/civic/pages.jsx'
 
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
@@ -13,16 +15,32 @@ export function IssueEditor({api,row,onDone}){
         return s.url;
       }).join("\n"),
     "regions":row.regions || ["national"],
+    "state":row.state || "ongoing",
     "title":row.title,
     "summary":row.summary || "",
+    "longform":row.longform || "",
     "priority":row.priority || 100,
     "status":row.status || "draft",
+    "parent_id":row.parent_id || "",
     "uncertainty":row.uncertainty || "",
-    "subjects":(row.subjects || []).join(", "),
+    "related_issue_ids":row.related_issue_ids || [],
+    "subjects":row.subjects || [],
+    "places":(row.places || []).join(", "),
+    "national_relevance":true == row.national_relevance,
     "publication_ids":row.publication_ids || [],
     "importance":row.importance || ""
   });
   let [error,setError] = React.useState(null);
+  let catalogue = page_api.usePageApi("areas");
+  let regions = catalogue.data.areas || civic.Regions;
+  let categoryOptions = (api.data.categories || []).slice();
+  values.subjects.forEach(function (name){
+    if(!categoryOptions.some(function (category){
+      return category.name == name;
+    })){
+      categoryOptions.push({"name":name,"archived":true});
+    }
+  });
   function field(key,value){
     setValues(function (old){
       let next = Object.assign({},old);
@@ -71,14 +89,17 @@ export function IssueEditor({api,row,onDone}){
       onSubmit={function (event){
           event.preventDefault();
           setError(null);
+          if((values.status == "published") && !(row.status == "published") && !window.confirm("Publish this storyline to the public site?")){
+            return;
+          }
           let m = Object.assign({},values,{
+            "knowledge_revision":row.knowledge_revision,
+            "places":values.places.split(",").map(function (v){
+                      return v.trim();
+                    }).filter(Boolean),
             "expected_revision":row.revision,
             "priority":Number(values.priority),
-            "subjects":values.subjects.split(",").map(function (s){
-                      return s.trim();
-                    }).filter(function (s){
-                      return s;
-                    }),
+            "subjects":values.subjects,
             "sources":values.sources.split("\n").map(function (s){
                       let url = s.trim();
                       return (row.sources || []).find(function (old){
@@ -92,9 +113,9 @@ export function IssueEditor({api,row,onDone}){
             setError(e.message);
           });
         }}>
-      <h2>{"Edit issue: " + row.title}</h2>
+      <h2>{"Edit storyline: " + row.title}</h2>
       <label>
-        Issue title
+        Storyline title
         <input
           required={true}
           maxLength={300}
@@ -113,7 +134,7 @@ export function IssueEditor({api,row,onDone}){
             {f.label}
             <textarea
               aria-label={f.label}
-              required={true}
+              required={["published","in_review"].includes(values.status)}
               maxLength={5000}
               value={values[f.key]}
               onChange={function (e){
@@ -121,31 +142,117 @@ export function IssueEditor({api,row,onDone}){
                 }}/>
           </label>);
       })}
+      <fieldset>
+        <legend>Categories</legend>
+        {categoryOptions.map(function (category){
+          let selected = values.subjects.includes(category.name);
+          return (selected || !category.archived) ? (
+            <label key={category.name}>
+              <input
+                type="checkbox"
+                checked={selected}
+                onChange={function (e){
+                    let names = values.subjects;
+                    let next = e.target.checked ? names.concat([category.name]) : names.filter(function (name){
+                      return !(name == category.name);
+                    });
+                    field("subjects",next);
+                  }}/>
+              {category.name}
+            </label>) : null;
+        })}
+      </fieldset>
       <label>
-        Subjects (separated by commas)
-        <input
-          value={values.subjects}
+        Affected regions
+        <select
+          multiple={true}
+          aria-label="Affected regions"
+          value={values.regions}
           onChange={function (e){
-              field("subjects",e.target.value);
+              field("regions",Array.from(e.target.selectedOptions).map(function (o){
+                return o.value;
+              }));
+            }}>
+          {regions.map(function (region){
+            return (
+              <option key={region.id} value={region.id}>{region.title}</option>);
+          })}
+        </select>
+      </label>
+      <label>
+        Affected places
+        <input
+          placeholder="Bondi, Sydney"
+          maxLength={2000}
+          value={values.places}
+          onChange={function (e){
+              field("places",e.target.value);
             }}/>
       </label>
-      <fieldset>
-        <legend>Coverage regions</legend>
-        <div className="st-civic-checkboxes">
-          {civic.Regions.map(function (region){
+      <label className="st-knowledge-check">
+        <input
+          type="checkbox"
+          checked={values.national_relevance}
+          onChange={function (e){
+              field("national_relevance",e.target.checked);
+            }}/>
+        National relevance
+      </label>
+      <div className="st-knowledge-fields">
+        <label>
+          Parent storyline
+          <select
+            aria-label="Parent storyline"
+            value={values.parent_id}
+            onChange={function (e){
+                field("parent_id",e.target.value);
+              }}>
+            <option value="">No parent · top-level storyline</option>
+            {(api.data.issues || []).filter(function (i){
+              return !(i.id == row.id);
+            }).map(function (i){
+              return (
+                <option key={i.id} value={i.id}>{i.title}</option>);
+            })}
+          </select>
+        </label>
+        <label>
+          Storyline state
+          <select
+            aria-label="Storyline state"
+            value={values.state}
+            onChange={function (e){
+                field("state",e.target.value);
+              }}>
+            <option value="ongoing">Ongoing</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        Related storylines
+        <select
+          multiple={true}
+          aria-label="Related storylines"
+          value={values.related_issue_ids}
+          onChange={function (e){
+              field("related_issue_ids",Array.from(e.target.selectedOptions).map(function (o){
+                return o.value;
+              }));
+            }}>
+          {(api.data.issues || []).filter(function (i){
+            return !(i.id == row.id);
+          }).map(function (i){
             return (
-              <label key={region.id}>
-                <input
-                  type="checkbox"
-                  checked={values.regions.includes(region.id)}
-                  onChange={function (e){
-                      toggle("regions",region.id,e.target.checked);
-                    }}/>
-                {region.title}
-              </label>);
+              <option key={i.id} value={i.id}>{i.title}</option>);
           })}
-        </div>
-      </fieldset>
+        </select>
+      </label>
+      <research.ResearchEditor
+        value={values.longform}
+        onChange={function (text){
+            field("longform",text);
+          }}/>
       <label>
         Briefing sources (one URL per line)
         <textarea
@@ -154,124 +261,138 @@ export function IssueEditor({api,row,onDone}){
               field("sources",e.target.value);
             }}/>
       </label>
-      <fieldset>
-        <legend>Selected perspectives</legend>
-        {values.perspectives.map(function (voice,index){
-          return (
-            <section className="st-civic-editor-perspective" key={index}>
-              <label>
-                Attribution
-                <input
-                  required={true}
-                  value={voice.attribution}
-                  onChange={function (e){
-                      perspective(index,"attribution",e.target.value);
-                    }}/>
-              </label>
-              <label>
-                Perspective
-                <textarea
-                  required={true}
-                  value={voice.argument}
-                  onChange={function (e){
-                      perspective(index,"argument",e.target.value);
-                    }}/>
-              </label>
-              <label>
-                Original source
-                <input
-                  type="url"
-                  required={true}
-                  value={voice.url}
-                  onChange={function (e){
-                      perspective(index,"url",e.target.value);
-                    }}/>
-              </label>
-              <button
-                type="button"
-                className="st-secondary-button"
-                onClick={function (){
-                    field("perspectives",values.perspectives.filter(function (item,i){
-                      return !(i == index);
-                    }));
-                  }}>Remove perspective
-              </button>
-            </section>);
-        })}
-        <button
-          type="button"
-          className="st-secondary-button"
-          onClick={function (){
-              field(
-                "perspectives",
-                values.perspectives.concat([{"attribution":"","argument":"","url":""}])
-              );
-            }}>Add perspective
-        </button>
-      </fieldset>
-      <fieldset>
-        <legend>Related forecasts</legend>
-        {(api.data.questions || []).map(function (q){
-          let linked = values.questions.find(function (item){
-            return item.id == q.id;
-          });
-          return (
-            <div className="st-civic-editor-question" key={q.id}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={Boolean(linked)}
-                  onChange={function (e){
-                      linkQuestion(q.id,e.target.checked);
-                    }}/>
-                {q.title}
-              </label>
-              {linked ? (
+      <details className="st-knowledge-detail">
+        <summary>Selected perspectives</summary>
+        <fieldset>
+          {values.perspectives.map(function (voice,index){
+            return (
+              <section className="st-civic-editor-perspective" key={index}>
+                <label>
+                  Attribution
+                  <input
+                    required={true}
+                    value={voice.attribution}
+                    onChange={function (e){
+                        perspective(index,"attribution",e.target.value);
+                      }}/>
+                </label>
+                <label>
+                  Perspective
+                  <textarea
+                    required={true}
+                    value={voice.argument}
+                    onChange={function (e){
+                        perspective(index,"argument",e.target.value);
+                      }}/>
+                </label>
+                <label>
+                  Original source
+                  <input
+                    type="url"
+                    required={true}
+                    value={voice.url}
+                    onChange={function (e){
+                        perspective(index,"url",e.target.value);
+                      }}/>
+                </label>
+                <button
+                  type="button"
+                  className="st-secondary-button"
+                  onClick={function (){
+                      field("perspectives",values.perspectives.filter(function (item,i){
+                        return !(i == index);
+                      }));
+                    }}>Remove perspective
+                </button>
+              </section>);
+          })}
+          <button
+            type="button"
+            className="st-secondary-button"
+            onClick={function (){
+                field(
+                  "perspectives",
+                  values.perspectives.concat([{"attribution":"","argument":"","url":""}])
+                );
+              }}>Add perspective
+          </button>
+        </fieldset>
+      </details>
+      <details className="st-knowledge-detail">
+        <summary>Linked topics</summary>
+        <p>
+          Topics provide the forecasting questions and evidence for this Storyline.
+        </p>
+        <fieldset>
+          <legend className="st-sr-only">Related topics</legend>
+          {(api.data.questions || []).map(function (q){
+            let linked = values.questions.find(function (item){
+              return item.id == q.id;
+            });
+            return (
+              <div className="st-civic-editor-question" key={q.id}>
                 <label>
                   <input
                     type="checkbox"
-                    checked={linked.primary}
+                    checked={Boolean(linked)}
                     onChange={function (e){
-                        primaryQuestion(q.id,e.target.checked);
+                        linkQuestion(q.id,e.target.checked);
                       }}/>
-                  Primary issue for this forecast
-                </label>) : null}
-              {linked ? (
-                <label>
-                  Forecast regions (empty inherits issue coverage)
-                  <select
-                    aria-label={"Forecast regions for " + q.title}
-                    multiple={true}
-                    value={linked.regions || []}
-                    onChange={function (e){
-                        questionRegions(q.id,Array.from(e.target.selectedOptions).map(function (option){
-                          return option.value;
-                        }));
-                      }}>
-                    {civic.Regions.map(function (region){
-                      return (
-                        <option key={region.id} value={region.id}>{region.title}</option>);
-                    })}
-                  </select>
-                </label>) : null}
-            </div>);
-        })}
-      </fieldset>
-      <fieldset>
-        <legend>Published reporting</legend>
-        {(api.data.articles || []).map(function (article){
-          return (
-            <label key={article.id}>
-              <input
-                type="checkbox"
-                checked={values.publication_ids.includes(article.id)}
-                onChange={function (e){
-                    toggle("publication_ids",article.id,e.target.checked);
-                  }}/>
-              {article.headline}
-            </label>);
-        })}
-      </fieldset>
+                  {q.title}
+                </label>
+                {linked ? (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={linked.primary}
+                      onChange={function (e){
+                          primaryQuestion(q.id,e.target.checked);
+                        }}/>
+                    Primary storyline for this topic
+                  </label>) : null}
+                {linked ? (
+                  <label>
+                    Topic regions (empty inherits storyline coverage)
+                    <select
+                      aria-label={"Topic regions for " + q.title}
+                      multiple={true}
+                      value={linked.regions || []}
+                      onChange={function (e){
+                          questionRegions(q.id,Array.from(e.target.selectedOptions).map(function (option){
+                            return option.value;
+                          }));
+                        }}>
+                      {regions.map(function (region){
+                        return (
+                          <option key={region.id} value={region.id}>{region.title}</option>);
+                      })}
+                    </select>
+                  </label>) : null}
+              </div>);
+          })}
+        </fieldset>
+      </details>
+      <details className="st-knowledge-detail">
+        <summary>Published reporting and perspectives</summary>
+        <p>
+          Linked publications appear in Perspectives for the public Topics connected to this Storyline.
+        </p>
+        <fieldset>
+          <legend className="st-sr-only">Published reporting</legend>
+          {(api.data.articles || []).map(function (article){
+            return (
+              <label key={article.id}>
+                <input
+                  type="checkbox"
+                  checked={values.publication_ids.includes(article.id)}
+                  onChange={function (e){
+                      toggle("publication_ids",article.id,e.target.checked);
+                    }}/>
+                {article.headline}
+              </label>);
+          })}
+        </fieldset>
+      </details>
       <div className="st-civic-filter-grid">
         <label>
           Publication status
@@ -282,8 +403,10 @@ export function IssueEditor({api,row,onDone}){
                 field("status",e.target.value);
               }}>
             <option value="draft">Draft</option>
+            <option value="proposed">Proposed</option>
+            <option value="in_review">In review</option>
             <option value="published">Published</option>
-            <option value="withdrawn">Withdrawn</option>
+            <option value="withdrawn">Archived</option>
           </select>
         </label>
         <label>
@@ -299,7 +422,7 @@ export function IssueEditor({api,row,onDone}){
       {error ? (
         <p role="alert">{error}</p>) : null}
       <div className="st-cluster">
-        <button className="st-primary-button" disabled={api.busy}>Save issue</button>
+        <button className="st-primary-button" disabled={api.busy}>Save storyline</button>
         <button
           type="button"
           className="st-secondary-button"
@@ -309,7 +432,7 @@ export function IssueEditor({api,row,onDone}){
     </form>);
 }
 
-// statstrade-web.feature.civic.editorial/ReviewCard [51] 
+// statstrade-web.feature.civic.editorial/ReviewCard [72] 
 export function ReviewCard({entry,api,report,published}){
   let [note,setNote] = React.useState("");
   let [error,setError] = React.useState(null);
@@ -392,7 +515,7 @@ export function ReviewCard({entry,api,report,published}){
     </article>);
 }
 
-// statstrade-web.feature.civic.editorial/Editorial [66] 
+// statstrade-web.feature.civic.editorial/Editorial [87] 
 export function Editorial(){
   let api = page_api.usePageApi("editorial");
   let [editing,setEditing] = React.useState(null);
@@ -400,9 +523,9 @@ export function Editorial(){
     <section className="st-page st-civic-page">
       <header className="st-civic-heading">
         <p className="st-kicker">Staff workspace</p>
-        <h1>Editorial desk</h1>
+        <h2>Community moderation</h2>
         <p>
-          Review issue briefings, community reasoning and reports before they reach the public.
+          Review community reasoning and reports before they reach the public.
         </p>
       </header>
       <civic.Status api={api}/>
@@ -415,27 +538,6 @@ export function Editorial(){
               onDone={function (){
                   setEditing(null);
                 }}/>) : null}
-          <section className="st-civic-section">
-            <h2>Issues</h2>
-            <p>
-              Existing campaign groupings require a completed briefing and sources before publishing. Create new containers in Campaigns.
-            </p>
-            <div className="st-civic-issue-grid">
-              {(api.data.issues || []).map(function (row){
-                return (
-                  <article className="st-civic-issue-card" key={row.id}>
-                    <span className="st-badge">{row.status || "Not reviewed"}</span>
-                    <h3>{row.title}</h3>
-                    <button
-                      className="st-secondary-button"
-                      onClick={function (){
-                          setEditing(row);
-                        }}>Edit briefing
-                    </button>
-                  </article>);
-              })}
-            </div>
-          </section>
           <section className="st-civic-section">
             <h2>Pending reasoning</h2>
             {(api.data.pending || []).map(function (entry){

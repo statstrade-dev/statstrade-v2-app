@@ -130,7 +130,7 @@ export function TopicCard({topic}){
     <article className="st-newspaper__story">
       <a
         className="st-newspaper__story-media"
-        href={"/questions/" + topic.id}
+        href={"/topics/" + topic.id}
         tabIndex={-1}
         aria-hidden={true}><Cover label={sectionFor(topic)}/>
       </a>
@@ -139,14 +139,14 @@ export function TopicCard({topic}){
           {sectionFor(topic)}
           {((topic.detail && topic.detail.stage) == "local-example") ? " · Local example" : ""}
         </p>
-        <h3><a href={"/questions/" + topic.id}>{topic.title}</a></h3>
+        <h3><a href={"/topics/" + topic.id}>{topic.title}</a></h3>
         <p>{topic.description}</p>
         <div className="st-newspaper__story-meta">
           <span>{closingLabel(topic.time_close)}</span>
           {(topic.detail && topic.detail.resolution_source) ? (
             <span>{topic.detail.resolution_source}</span>) : null}
         </div>
-        <div className="st-newspaper__story-footer"><a href={"/questions/" + topic.id}>Open question →</a></div>
+        <div className="st-newspaper__story-footer"><a href={"/topics/" + topic.id}>Open question →</a></div>
       </div>
     </article>);
 }
@@ -204,7 +204,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
           <div className="st-newspaper__tools">
             <a
               className="st-newspaper__text-link"
-              href={signedIn ? "/manage" : "/sign-in"}>{signedIn ? "Your workspace ↗" : "Sign in ↗"}
+              href={signedIn ? "/admin" : "/account/sign-in"}>{signedIn ? "Your workspace ↗" : "Sign in ↗"}
             </a>
             <button
               className="st-newspaper__theme"
@@ -335,7 +335,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
                   <p className="st-newspaper__article-kicker">{lead ? "Featured question" : "From the newsroom"}</p>
                   {lead ? (
                     <div>
-                      <h2><a href={"/questions/" + lead.id}>{lead.title}</a></h2>
+                      <h2><a href={"/topics/" + lead.id}>{lead.title}</a></h2>
                       <p>{lead.description}</p>
                       <div className="st-newspaper__prediction-read">
                         <div>
@@ -346,7 +346,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
                         </div>
                         <div className="st-newspaper__prediction-meta"><span>{closingLabel(lead.time_close)}</span></div>
                       </div>
-                      <div className="st-newspaper__story-footer"><a href={"/questions/" + lead.id}>Open question →</a></div>
+                      <div className="st-newspaper__story-footer"><a href={"/topics/" + lead.id}>Open question →</a></div>
                     </div>) : (article ? (
                     <div>
                       <h2><a href={"/newsroom/" + article.id}>{article.headline}</a></h2>
@@ -372,7 +372,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
                         <span className="st-newspaper__dispatch-number">{"0" + (index + 1)}</span>
                         <div>
                           <p className="st-newspaper__article-kicker">{sectionFor(topic)}</p>
-                          <h3><a href={"/questions/" + topic.id}>{topic.title}</a></h3>
+                          <h3><a href={"/topics/" + topic.id}>{topic.title}</a></h3>
                           <div className="st-newspaper__dispatch-signal"><span>{closingLabel(topic.time_close)}</span></div>
                         </div>
                       </article>);
@@ -410,7 +410,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
                           <span>{"0" + (index + 1)}</span>
                           <div>
                             <p className="st-newspaper__article-kicker">{sectionFor(topic)}</p>
-                            <h3><a href={"/questions/" + topic.id}>{topic.title}</a></h3>
+                            <h3><a href={"/topics/" + topic.id}>{topic.title}</a></h3>
                             <small>{closingLabel(topic.time_close)}</small>
                           </div>
                         </li>);
@@ -493,7 +493,7 @@ export function Newspaper({snapshot,loading,error,refresh,busy,signedIn}){
         <Wordmark/>
         <nav aria-label="Footer navigation">
           <a href="/newsroom">Newsroom</a>
-          <a href="/manage">Brand workspace</a>
+          <a href="/admin">Brand workspace</a>
           <a href="/about/privacy">Privacy</a>
           <a href="/about/terms">Terms</a>
         </nav>

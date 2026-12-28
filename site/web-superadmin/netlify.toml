@@ -1,6 +1,6 @@
 [build]
-  command = "yarn workspace @statstrade/web-superadmin build:app && mkdir -p site/web-superadmin/.next/workers && cp -R site/web-superadmin/public/. site/web-superadmin/.next/"
-  publish = "site/web-superadmin/.next"
+  command = "yarn build:app"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "20"
@@ -12,3 +12,11 @@
     X-Content-Type-Options = "nosniff"
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

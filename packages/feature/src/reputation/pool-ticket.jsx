@@ -1,17 +1,22 @@
 import React from 'react'
 
+import * as exchange from '@statstrade/feature/reputation/exchange.jsx'
+
+import * as journey from '@statstrade/web-main/lib/auth-journey.jsx'
+
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
-// statstrade-web.feature.reputation.pool-ticket/points [3] 
+// statstrade-web.feature.reputation.pool-ticket/points [5] 
 export function points(value){
   return Number(value || 0).toLocaleString("en-AU",{"maximumFractionDigits":2});
 }
 
-// statstrade-web.feature.reputation.pool-ticket/PoolTicket [4] 
+// statstrade-web.feature.reputation.pool-ticket/PoolTicket [6] 
 export function PoolTicket({api,question,open}){
   let context = React.useContext(page_api.PageContext);
   let pool = api.data.pool;
   let bank = pool.bank;
+  let pointLabel = (bank && bank.label) || "Statstrade points";
   let position = pool.position;
   let [percent,setPercent] = React.useState(50);
   let [amount,setAmount] = React.useState("");
@@ -21,7 +26,8 @@ export function PoolTicket({api,question,open}){
   let [busy,setBusy] = React.useState(false);
   let [error,setError] = React.useState(null);
   React.useEffect(function (){
-    setPercent(50);
+    let intent = new URLSearchParams(window.location.search).get("yes");
+    setPercent(["0","100"].includes(intent) ? Number(intent) : 50);
     setAmount("");
     setQuote(null);
     setReceipt(null);
@@ -85,11 +91,11 @@ export function PoolTicket({api,question,open}){
   return (
     <section
       className={"st-user-trade-ticket st-pool-ticket" + (saved ? " locked" : "")}
-      aria-label="Pool prediction">
+      aria-label="Your forecast">
       <header className="st-user-call-section-heading">
         <div>
           <p className="st-section-label">decision / call</p>
-          <h2>{saved ? "Prediction locked" : "Make a considered call."}</h2>
+          <h2>{saved ? "Forecast confirmed" : "Your forecast"}</h2>
         </div>
         <span
           className="st-badge"
@@ -97,15 +103,17 @@ export function PoolTicket({api,question,open}){
         </span>
       </header>
       <p className="st-user-trade-ticket__intro">
-        Split your points between the two pools. Early entries earn bonus shares under this question’s bonus curve.
+        Contribute points to your forecast by choosing how much goes to the Yes tally and the No tally. Units track your part of an outcome’s rewards. Early entries receive extra units according to this question’s reward curve.
       </p>
       <div
         className="st-user-binary-control"
         aria-label="Your Yes or No allocation">
         <div className="st-user-binary-control__heading">
-          <span><b>NO</b><small>{(100 - split) + "%"}</small></span>
-          <strong>{(split == 50) ? "50/50 split" : (split + "% to Yes")}</strong>
-          <span><small>{split + "%"}</small><b>YES</b></span>
+          <span><b>No tally</b><small>{(100 - split) + "%"}</small></span>
+          <strong>
+            {(split == 50) ? "50/50 split" : (split + "% to Yes tally")}
+          </strong>
+          <span><small>{split + "%"}</small><b>Yes tally</b></span>
         </div>
         <div
           className="st-user-binary-rail"
@@ -126,18 +134,18 @@ export function PoolTicket({api,question,open}){
               }}/>
         </div>
         <div className="st-user-binary-control__scale">
-          <span>all to No</span>
+          <span>all to No tally</span>
           <span>50/50 split</span>
-          <span>all to Yes</span>
+          <span>all to Yes tally</span>
         </div>
       </div>
       <div className="st-user-trade-ticket__position" role="status">
-        <span>your current position</span>
+        <span>your forecast</span>
         <strong>
-          {"Yes " + points(yesSpend) + " · No " + points(spend - yesSpend) + " points"}
+          {"Yes tally " + points(yesSpend) + " · No tally " + points(spend - yesSpend) + " points"}
         </strong>
         <small>
-          {saved ? (points(spend) + " Auspolitics points committed") : "Allocation stays editable until you lock. Final amounts follow whole-share rounding."}
+          {saved ? (points(spend) + " " + pointLabel + " committed") : "You can adjust your allocation until you confirm. Final unit amounts are rounded down to whole numbers."}
         </small>
       </div>
       <div className="st-user-trade-ticket__points">
@@ -174,7 +182,7 @@ export function PoolTicket({api,question,open}){
       {saved ? null : (
         <details className="st-pool-exact-amount">
           <summary>Set an exact amount</summary>
-          <label htmlFor="pool-spend">Auspolitics points to commit</label>
+          <label htmlFor="pool-spend">{pointLabel + " to commit"}</label>
           <input
             min={0}
             placeholder="Choose an amount"
@@ -190,9 +198,9 @@ export function PoolTicket({api,question,open}){
         </details>)}
       <section
         className="st-user-funding-preview"
-        aria-label="Auspolitics spending bank">
+        aria-label={pointLabel + " balance"}>
         <div>
-          <span>Auspolitics points</span>
+          <span>{pointLabel}</span>
           <strong>{bank ? points(bank.available) : "—"}</strong>
           <small>available</small>
         </div>
@@ -242,7 +250,7 @@ export function PoolTicket({api,question,open}){
               });
               return (
                 <p className="st-pool-quote-leg" key={leg.prospect_id}>
-                  {((outcome && outcome.title) || "Outcome") + ": " + points(leg.spend) + " points → " + points(leg.issued_shares) + " shares (" + points(leg.bonus_shares) + " bonus)"}
+                  {((outcome && outcome.title) || "Outcome") + ": " + points(leg.spend) + " points → " + points(leg.issued_shares) + " units (" + points(leg.bonus_shares) + " bonus)"}
                 </p>);
             })}
             <small>
@@ -273,9 +281,14 @@ export function PoolTicket({api,question,open}){
               {(spend > 0) ? "Review your allocation before the final lock." : "Stage points before locking."}
             </small>
           </React.Fragment>) : (
-          <a className="st-primary-button" href="/sign-in">Sign in to predict</a>)))}
+          <a
+            className="st-primary-button"
+            href={journey.signInHref(
+                ((typeof window) == "undefined") ? "/" : (window.location.pathname + window.location.search + window.location.hash)
+              )}>Sign in to predict
+          </a>)))}
         {(!canBuy && !saved) ? (
-          <small>This question is not accepting pool allocations.</small>) : null}
+          <small>This question is not accepting tally allocations.</small>) : null}
         {error ? (
           <p role="alert" className="st-outcome-error">{error}</p>) : null}
       </div>
@@ -288,14 +301,45 @@ export function PoolTicket({api,question,open}){
             });
             return (
               <p key={leg.prospect_id}>
-                {((outcome && outcome.title) || "Outcome") + ": " + points(leg.spend) + " points · " + points(leg.issued_shares) + " shares (" + points(leg.bonus_shares) + " bonus)"}
+                {((outcome && outcome.title) || "Outcome") + ": " + points(leg.spend) + " points · " + points(leg.issued_shares) + " units (" + points(leg.bonus_shares) + " bonus)"}
               </p>);
           })}
           <small>{"Receipt " + allocation.id}</small>
         </details>) : null}
+      {(!saved && (Number(pool.claimable) > 0)) ? (
+        <button
+          className="st-primary-button"
+          disabled={busy || api.busy}
+          onClick={function (){
+              setBusy(true);
+              setError(null);
+              api.mutations.pool_claim.mutateAsync({"topic_id":question.id}).catch(function (e){
+                setError(e.message);
+              }).finally(function (){
+                setBusy(false);
+              });
+            }}>{"Claim " + points(pool.claimable) + " points"}
+        </button>) : null}
+      {(((pool.additional_entries && pool.additional_entries.length) || 0) > 0) ? (
+        <details className="st-pool-receipt">
+          <summary>Other forecast entries</summary>
+          {pool.additional_entries.map(function (entry){
+            return (
+              <p key={entry.id}>
+                {((entry.channel == "reputation") ? "Reputation exchange" : "Instagram entry") + " · " + points(entry.receipt.allocation.total_spend) + " points" + (entry.refunded ? " · voided" : "")}
+              </p>);
+          })}
+        </details>) : null}
+      <exchange.ReputationExchange
+        api={api}
+        question={question}
+        open={open}
+        actor={context.actor}/>
       <details className="st-pool-rewards">
         <summary>Reputation & rewards</summary>
-        <p>Awarded separately from your Auspolitics spending bank.</p>
+        <p>
+          {"Awarded separately from your " + pointLabel + " balance."}
+        </p>
         {(pool.rewards || []).map(function (reward,index){
           return (
             <p key={index}>
@@ -304,11 +348,11 @@ export function PoolTicket({api,question,open}){
         })}
       </details>
       <details className="st-pool-totals">
-        <summary>Current pools</summary>
+        <summary>Current tallies</summary>
         {(pool.totals || []).map(function (row){
           return (
             <p key={row.id}>
-              {row.title + ": " + points(row.points) + " points · " + points(row.shares) + " shares"}
+              {row.title + ": " + points(row.points) + " points · " + points(row.shares) + " units"}
             </p>);
         })}
       </details>

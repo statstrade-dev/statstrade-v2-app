@@ -1,33 +1,52 @@
 'use client'
 
-import * as T from 'tamagui'
+import * as router from 'next/router'
+
+import React from 'react'
+
+import * as sb from '@statstrade/edge/remote/util-supabase.jsx'
 
 import * as workspace from '@statstrade/web-superadmin/adminweb/workspace.jsx'
 
-import * as layout_base from '@statstrade/component/layout/layout-base.jsx'
-
-// statstrade-superadmin.pages.adminweb.index/Page [14] 
+// statstrade-superadmin.pages.adminweb.index/Page [13] 
 function Page(){
+  let [session,_,loaded] = sb.useListenSession();
+  let route = router.useRouter();
+  React.useEffect(function (){
+    if(route.isReady && loaded && !session){
+      route.replace("/auth/sign-in?returnTo=%2Fadminweb");
+    }
+  },[session,loaded,route.isReady]);
+  if(!session){
+    return null;
+  }
   return (
-    <layout_base.LayoutBase showDevtool={true}>
+    <workspace.SuperadminGate>
       <workspace.AdminwebShell section="index">
-        <T.YStack flex={1} gap="$3" padding="$4">
-          <T.Text fontSize="$6" fontWeight="700">Adminweb v2</T.Text>
-          <T.Text color="$color10">Choose a section to browse current statstrade-v2 records.</T.Text>
-          <T.YStack gap="$2">
+        <section className="st-platform-home">
+          <p className="st-platform-eyebrow">CONTROL CENTRE</p>
+          <h1>Platform administration</h1>
+          <p className="st-platform-intro">
+            Manage accounts, monitor activity and keep the platform running from one workspace.
+          </p>
+          <div className="st-platform-launch-grid">
             {workspace.ADMINWEB_SECTION_SPECS.map(function (entry){
               return (
-                <T.Anchor key={entry["section"]} href={entry["href"]}>
-                  <T.XStack alignItems="center" gap="$3">
-                    <T.Text fontFamily="monospace" fontSize="$2" color="$color10">{entry["number"]}</T.Text>
-                    <T.Text>{entry["index-label"] || entry["label"]}</T.Text>
-                  </T.XStack>
-                </T.Anchor>);
+                <a
+                  className="st-platform-launch-card"
+                  key={entry["section"]}
+                  href={entry["href"]}>
+                  <span>{entry["number"] || "WORKSPACE"}</span>
+                  <span>
+                    {entry["index-label"] || entry["label"]}
+                    <span aria-hidden={true}>↗</span>
+                  </span>
+                </a>);
             })}
-          </T.YStack>
-        </T.YStack>
+          </div>
+        </section>
       </workspace.AdminwebShell>
-    </layout_base.LayoutBase>);
+    </workspace.SuperadminGate>);
 }
 
 export default Page

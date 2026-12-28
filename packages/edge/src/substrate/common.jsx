@@ -54,7 +54,7 @@ export function useSubstrateNode(options,init_fn,close_fn){
       }
       catch(err){
         if(!cancelled){
-          setError(err["message"] || "XTalk substrate: error");
+          setError(err["message"] || "Unable to load content.");
           setReadyState("error");
         }
       }
@@ -76,8 +76,7 @@ export function StateProvider(children,state){
   let error = state["error"];
   return (readyState == "ready") ? (
     <SubstrateContext.Provider value={state}>{children}</SubstrateContext.Provider>) : ((readyState == "error") ? (
-    <div>{error || "XTalk substrate: error"}</div>) : (
-    <div>XTalk substrate: loading</div>));
+    <div role="alert">{error || "Unable to load content."}</div>) : null);
 }
 
 // statsui.edge.substrate.common/SubstrateProvider [89] 

@@ -19,7 +19,7 @@ export var landingFeaturesSteps = [
   {
   "icon":Users,
   "title":"Customer Engagement",
-  "description":"Boost participation rates by 10x with interactive trading experiences that keep customers coming back."
+  "description":"Boost participation rates by 10x with interactive forecasting experiences that keep customers coming back."
 },
   {
   "icon":Code,

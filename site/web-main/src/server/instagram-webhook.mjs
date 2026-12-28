@@ -91,7 +91,7 @@ export function normalizeInstagramEvents(payload, accountId) {
   return [...events.values()]
 }
 
-export function createInstagramWebhookHandler({ env = process.env, fetchImpl = fetch, onAccepted } = {}) {
+export function createInstagramWebhookHandler({ env = process.env, fetchImpl = fetch, onAccepted, excludeMessageSenders = [], excludeMessageKeys = [] } = {}) {
   return async function handle(request) {
     if (!['GET', 'POST'].includes(request.method))
       return new Response('', { status: 405, headers: { Allow: 'GET, POST', 'Cache-Control': 'no-store' } })
@@ -114,7 +114,7 @@ export function createInstagramWebhookHandler({ env = process.env, fetchImpl = f
       let payload
       try { payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)) }
       catch { throw invalid() }
-      const events = normalizeInstagramEvents(payload, env.INSTAGRAM_ACCOUNT_ID)
+      const events = normalizeInstagramEvents(payload, env.INSTAGRAM_ACCOUNT_ID).filter(event=>event.kind!=='message'||!excludeMessageSenders.includes(event.data.sender_id)).filter(event=>!excludeMessageKeys.includes(event.key))
       if (!events.length) return reply('Ignored')
       const databaseURL = env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL
       const key = env.SUPABASE_SERVICE_ROLE_KEY
@@ -129,7 +129,7 @@ export function createInstagramWebhookHandler({ env = process.env, fetchImpl = f
       if (!response.ok) return reply('Instagram storage unavailable', 503)
       // The Worker schedules command processing only after durable ingress.
       // Cron independently recovers events if this notification is interrupted.
-      if (onAccepted) onAccepted()
+      if (onAccepted) onAccepted({hasComments:events.some(event=>event.kind==='comment')})
       return reply('Accepted')
     } catch (error) {
       if (error.status === 413) return reply('Payload too large', 413)

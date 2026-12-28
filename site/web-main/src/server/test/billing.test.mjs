@@ -31,7 +31,7 @@ test('setup checks membership, creates one idempotent customer and returns hoste
   let data={}
   if(path==='/rest/v1/rpc/web_billing_customer') data=JSON.parse(options.body).customer?{customer:'cus_fixture'}:{}
   if(path==='/v1/customers') {assert.equal(options.headers['Idempotency-Key'],'org-customer:20000000-0000-0000-0000-000000000001');data={id:'cus_fixture'}}
-  if(path==='/v1/checkout/sessions') {assert.equal(options.body.get('mode'),'setup');assert.equal(options.body.get('success_url'),'https://app.example/manage/billing');data={url:'https://checkout.stripe.com/c/pay/fixture'}}
+  if(path==='/v1/checkout/sessions') {assert.equal(options.body.get('mode'),'setup');assert.equal(options.body.get('success_url'),'https://app.example/admin/billing');data={url:'https://checkout.stripe.com/c/pay/fixture'}}
   return {ok:true,json:async()=>data}
  }})
  const response=await handler(new Request('https://app.example/api/billing/setup',{method:'POST',headers:{Authorization:'Bearer member'},body:JSON.stringify({org_id:'20000000-0000-0000-0000-000000000001'})}),'setup')

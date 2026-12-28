@@ -50,12 +50,12 @@ export var featureCategories = [
   "features":[
     {
     "name":"Real-time Dashboard",
-    "description":"Monitor engagement, participation, and trading activity as it happens",
+    "description":"Monitor engagement, participation, and participation as it happens",
     "highlight":"Live updates every 5 seconds"
   },
     {
     "name":"Customer Intelligence",
-    "description":"Understand preferences, sentiment, and behavior through trading patterns",
+    "description":"Understand preferences, sentiment, and behavior through participation patterns",
     "highlight":"Predictive accuracy up to 87%"
   },
     {
@@ -183,7 +183,7 @@ export var featurePlatform = [
     {"name":"Leaderboards","available":true},
     {"name":"Virtual Wallets","available":true},
     {"name":"Redemption System","available":true},
-    {"name":"Prize Pools","available":true}
+    {"name":"Prize Tallies","available":true}
   ]
 },
   {

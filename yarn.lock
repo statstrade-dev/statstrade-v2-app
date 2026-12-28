@@ -4867,6 +4867,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@netlify/plugin-nextjs@npm:5.16.9":
+  version: 5.16.9
+  resolution: "@netlify/plugin-nextjs@npm:5.16.9"
+  checksum: 10/9f79e5eb312696eff3284bbf13db364f2fdb9dd6ade188197e90b61eb2d44c2f17e7e5e00999894910488cd1e0952636e99d741e814597655ad5abc775322e3c
+  languageName: node
+  linkType: hard
+
 "@netlify/plugins-list@npm:^6.80.0":
   version: 6.80.0
   resolution: "@netlify/plugins-list@npm:6.80.0"
@@ -7602,6 +7609,7 @@ __metadata:
     "@lexical/selection": "npm:^0.39.0"
     "@lexical/table": "npm:^0.39.0"
     "@lexical/utils": "npm:^0.39.0"
+    "@netlify/plugin-nextjs": "npm:5.16.9"
     "@react-navigation/core": "npm:^7.12.4"
     "@react-navigation/native": "npm:^7.1.17"
     "@s77rt/react-native-date-picker": "npm:^3.1.1"
@@ -7701,6 +7709,107 @@ __metadata:
     "@lexical/selection": "npm:^0.39.0"
     "@lexical/table": "npm:^0.39.0"
     "@lexical/utils": "npm:^0.39.0"
+    "@netlify/plugin-nextjs": "npm:5.16.9"
+    "@react-navigation/core": "npm:^7.12.4"
+    "@react-navigation/native": "npm:^7.1.17"
+    "@s77rt/react-native-date-picker": "npm:^3.1.1"
+    "@statstrade/config": "npm:*"
+    "@statstrade/config-eslint": "npm:*"
+    "@stripe/react-stripe-js": "npm:^5.4.1"
+    "@stripe/stripe-js": "npm:^8.6.0"
+    "@stripe/stripe-react-native": "npm:^0.54.1"
+    "@supabase/ssr": "npm:^0.7.0"
+    "@supabase/supabase-js": "npm:^2.56.0"
+    "@tamagui/build": "npm:^1.144.1"
+    "@tamagui/config": "npm:^1.144.1"
+    "@tamagui/core": "npm:^1.144.1"
+    "@tamagui/font-inter": "npm:^1.144.1"
+    "@tamagui/lucide-icons": "npm:^1.144.1"
+    "@tamagui/next-plugin": "npm:^1.144.1"
+    "@tamagui/next-theme": "npm:^1.144.1"
+    "@tamagui/polyfill-dev": "npm:^1.144.1"
+    "@tamagui/toast": "npm:^1.144.1"
+    "@tanstack/react-query": "npm:^5.90.2"
+    "@types/node": "npm:^20.14.1"
+    "@types/react": "npm:19.1.11"
+    "@vercel/og": "npm:^0.8.5"
+    "@xtalk/db": "npm:*"
+    burnt: "npm:^0.13.0"
+    chokidar: "npm:^4.0.3"
+    color: "npm:^5.0.2"
+    concurrently: "npm:^9.2.1"
+    eslint-config-next: "npm:^15.5.9"
+    expo: "npm:^54.0.8"
+    expo-blur: "npm:^15.0.7"
+    expo-document-picker: "npm:^14.0.7"
+    expo-image-picker: "npm:^17.0.8"
+    expo-linear-gradient: "npm:^14.1.5"
+    expo-linking: "npm:^8.0.8"
+    expo-router: "npm:^6.0.6"
+    fs-extra: "npm:^11.3.2"
+    i18n: "npm:^0.15.1"
+    i18next: "npm:^25.5.2"
+    i18next-browser-languagedetector: "npm:^8.2.0"
+    i18next-http-backend: "npm:^3.0.2"
+    i18next-localstorage-cache: "npm:^1.1.1"
+    i18next-scanner: "npm:^4.6.0"
+    lexical: "npm:^0.39.0"
+    markdown-it: "npm:^14.1.0"
+    markdown-it-abbr: "npm:^2.0.0"
+    markdown-it-anchor: "npm:^9.2.0"
+    markdown-it-ast: "npm:^0.0.1"
+    markdown-it-container: "npm:^4.0.0"
+    markdown-it-deflist: "npm:^3.0.0"
+    markdown-it-emoji: "npm:^3.0.0"
+    markdown-it-footnote: "npm:^4.0.0"
+    markdown-it-ins: "npm:^4.0.0"
+    markdown-it-mark: "npm:^4.0.0"
+    markdown-it-meta-yaml: "npm:^0.0.4"
+    markdown-it-plugins: "npm:^0.4.0"
+    markdown-it-sub: "npm:^2.0.0"
+    markdown-it-sup: "npm:^2.0.0"
+    netlify-cli: "npm:^23.5.0"
+    next: "npm:^15.5.9"
+    octokit: "npm:^5.0.3"
+    raf: "npm:^3.4.1"
+    react: "npm:19.0.0"
+    react-dom: "npm:19.0.0"
+    react-hook-form: "npm:^7.62.0"
+    react-i18next: "npm:^15.7.3"
+    react-native: "npm:0.76.6"
+    react-native-country-flag: "npm:^2.0.2"
+    react-native-safe-area-context: "npm:^5.6.1"
+    react-native-svg: "npm:^15.12.1"
+    react-native-video: "npm:^6.16.1"
+    react-native-web: "npm:^0.21.0"
+    resend: "npm:^6.6.0"
+    solito: "npm:^4.4.1"
+    stripe: "npm:^20.0.0"
+    tamagui: "npm:^1.144.1"
+    tree-kill: "npm:^1.2.2"
+    typescript: "npm:~5.8.3"
+    vercel: "npm:33.2.0"
+    vitest: "npm:^2.1.1"
+    zod: "npm:^4.1.5"
+  languageName: unknown
+  linkType: soft
+
+"@statstrade/web-superadmin@workspace:site/web-superadmin":
+  version: 0.0.0-use.local
+  resolution: "@statstrade/web-superadmin@workspace:site/web-superadmin"
+  dependencies:
+    "@haskkor/react-native-recaptchav3": "npm:^1.2.1"
+    "@hookform/resolvers": "npm:^5.2.1"
+    "@lexical/code": "npm:^0.39.0"
+    "@lexical/link": "npm:^0.39.0"
+    "@lexical/list": "npm:^0.39.0"
+    "@lexical/markdown": "npm:^0.39.0"
+    "@lexical/react": "npm:^0.39.0"
+    "@lexical/rich-text": "npm:^0.39.0"
+    "@lexical/selection": "npm:^0.39.0"
+    "@lexical/table": "npm:^0.39.0"
+    "@lexical/utils": "npm:^0.39.0"
+    "@netlify/plugin-nextjs": "npm:5.16.9"
     "@react-navigation/core": "npm:^7.12.4"
     "@react-navigation/native": "npm:^7.1.17"
     "@s77rt/react-native-date-picker": "npm:^3.1.1"
@@ -29591,12 +29700,6 @@ __metadata:
   checksum: 10/8e7e13501b3834094a50abe7c0b6456155a55d7571312b89570012ef47ec2a46d766934768c50aabad10a9c30dd764a407623e8bfcc74fcb58495c29130edea9
   languageName: node
   linkType: hard
-
-"web-superadmin@workspace:site/web-superadmin":
-  version: 0.0.0-use.local
-  resolution: "web-superadmin@workspace:site/web-superadmin"
-  languageName: unknown
-  linkType: soft
 
 "web-vitals@npm:0.2.4":
   version: 0.2.4

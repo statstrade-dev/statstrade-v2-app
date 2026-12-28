@@ -2,6 +2,8 @@ import React from 'react'
 
 import * as ReactNative from 'react-native'
 
+import * as event_listener from '@xtalk/event/base-listener.js'
+
 import * as client_base from '@xtalk/db/node/client-base.js'
 
 import * as group_tables from '@statstrade/web-superadmin/groups/a00/s02-tables.jsx'
@@ -10,7 +12,9 @@ import * as ext_page from '@statstrade/edge/lib/js/react/ext-page.js'
 
 import * as group_common from '@statstrade/web-superadmin/lib/substrate-model-common.jsx'
 
-// statstrade-superadmin.a03.s03.global-table/tableImpl [13] 
+import * as page_core from '@xtalk/substrate/page-core.js'
+
+// statstrade-superadmin.a03.s03.global-table/tableImpl [15] 
 export function tableImpl(table,fields){
   let spec = [table,{"data":fields}];
   return {
@@ -20,7 +24,7 @@ export function tableImpl(table,fields){
   };
 }
 
-// statstrade-superadmin.a03.s03.global-table/tablePageModel [22] 
+// statstrade-superadmin.a03.s03.global-table/tablePageModel [24] 
 export function tablePageModel(primary_id,spec,opts){
   let options = {};
   let table_name = spec[0];
@@ -36,7 +40,7 @@ export function tablePageModel(primary_id,spec,opts){
   };
 }
 
-// statstrade-superadmin.a03.s03.global-table/dataviewPageModel [36] 
+// statstrade-superadmin.a03.s03.global-table/dataviewPageModel [38] 
 export function dataviewPageModel(primary_id,dataview,opts){
   let options = {};
   let table_name = dataview["table"];
@@ -52,12 +56,12 @@ export function dataviewPageModel(primary_id,dataview,opts){
   };
 }
 
-// statstrade-superadmin.a03.s03.global-table/tableRealtimeEnabled [51] 
+// statstrade-superadmin.a03.s03.global-table/tableRealtimeEnabled [53] 
 export function tableRealtimeEnabled(opts){
   return !(false == (opts || {})["realtime-enabled"]);
 }
 
-// statstrade-superadmin.a03.s03.global-table/useGlobalRealtime [56] 
+// statstrade-superadmin.a03.s03.global-table/useGlobalRealtime [58] 
 export function useGlobalRealtime(handle){
   let context = handle["context"];
   let node = context["node"];
@@ -111,7 +115,7 @@ export function useGlobalRealtime(handle){
   };
 }
 
-// statstrade-superadmin.a03.s03.global-table/useRows [126] 
+// statstrade-superadmin.a03.s03.global-table/useRows [128] 
 export function useRows(spec,context,model_builder){
   let node = context["node"];
   let primary_id = context["primary-id"] || "db/primary/GUEST";
@@ -124,8 +128,8 @@ export function useRows(spec,context,model_builder){
   let model_spec = React.useMemo(function (){
     return model_builder(primary_id,spec,opts);
   },[primary_id,spec,JSON.stringify(opts),model_builder]);
-  let output = ext_page.listenModelOutput(node,space_id,[group_id,"rows"],["output"],null);
-  let rows = output["current"] || [];
+  let [rows,set_rows] = React.useState([]);
+  let listener_key = ext_page.model_key(space_id,[group_id,"rows"]);
   let [error,set_error] = React.useState(null);
   let mounted = React.useRef(false);
   let refresh = React.useMemo(function (){
@@ -148,11 +152,23 @@ export function useRows(spec,context,model_builder){
   React.useEffect(function (){
     let active = true;
     mounted["current"] = true;
+    set_rows([]);
     let setup = async function (){
       try{
-        await ("dataview" == model_spec["attach-type"]) ? client_base.dataview_attach_model(node,primary_id,page_args,spec,model_spec,{}) : client_base.pull_attach_model(node,primary_id,page_args,spec,model_spec,{});
+        let attachment = ("dataview" == model_spec["attach-type"]) ? client_base.dataview_attach_model(node,primary_id,page_args,spec,model_spec,{}) : client_base.pull_attach_model(node,primary_id,page_args,spec,model_spec,{});
+        await attachment;
         if(active){
-          await ("dataview" == model_spec["attach-type"]) ? client_base.dataview_call(node,primary_id,spec,opts) : client_base.pull_call(node,primary_id,spec,opts);
+          event_listener.add_keyed_listener(node,listener_key,hook_id,"page",function (_id,_event,_type,_meta){
+            if(active){
+              set_rows(
+                page_core.model_get_output(node,space_id,group_id,"rows") || []
+              );
+            }
+          },null,function (event){
+            return event["type"] == "model.output";
+          });
+          let query = ("dataview" == model_spec["attach-type"]) ? client_base.dataview_call(node,primary_id,spec,opts) : client_base.pull_call(node,primary_id,spec,opts);
+          await query;
           if(active){
             set_error(null);
             await refresh();
@@ -165,11 +181,12 @@ export function useRows(spec,context,model_builder){
         }
       }
     };
-    setup();
+    let task = setup();
     return function (){
       active = false;
       mounted["current"] = false;
-      setup.then(function (_){
+      event_listener.remove_keyed_listener(node,listener_key,hook_id);
+      task.then(function (_){
         return client_base.detach_model(node,primary_id,page_args,{});
       }).catch(function (_){
         return null;
@@ -197,7 +214,7 @@ export function useRows(spec,context,model_builder){
   };
 }
 
-// statstrade-superadmin.a03.s03.global-table/useTableRows [217] 
+// statstrade-superadmin.a03.s03.global-table/useTableRows [231] 
 export function useTableRows(table,fields,context){
   let spec = React.useMemo(function (){
     return [table,{"data":fields}];
@@ -205,17 +222,17 @@ export function useTableRows(table,fields,context){
   return useRows(spec,context,tablePageModel);
 }
 
-// statstrade-superadmin.a03.s03.global-table/useDataviewRows [226] 
+// statstrade-superadmin.a03.s03.global-table/useDataviewRows [240] 
 export function useDataviewRows(dataview,context){
   return useRows(dataview,context,dataviewPageModel);
 }
 
-// statstrade-superadmin.a03.s03.global-table/rpcCall [231] 
+// statstrade-superadmin.a03.s03.global-table/rpcCall [245] 
 export function rpcCall(node,primary_id,rpc_spec,args,opts){
   return client_base.rpc_call(node,primary_id,rpc_spec,args,opts);
 }
 
-// statstrade-superadmin.a03.s03.global-table/TableList [236] 
+// statstrade-superadmin.a03.s03.global-table/TableList [250] 
 export function TableList({title,subtitle,rows,realtimeStatus,realtimeError}){
   let records = rows || [];
   let cards = records.map(function (row){

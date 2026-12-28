@@ -64,7 +64,7 @@ export function ImportDesk({owner,actor_id}){
       await control.save("import",[actor_id,organization,desk_id,desk["edition_id"],bundle],"snapshot",function (result){
         set_selected(result["submission"]["id"]);
         set_notice(
-          result["duplicate"] ? "This revision is already imported; no duplicate was created." : "Imported for separate StatsTrade review."
+          result["duplicate"] ? "This revision is already imported; no duplicate was created." : "Imported for separate Statstrade review."
         );
       });
     }

@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-29",
+  "generator": "OpenAI built-in image_gen",
+  "prompt": "Colour grade only: preserve the existing pencil illustration composition, architecture, fine graphite lines, cross-hatching and texture. Replace sepia/newspaper yellow with cool near-white paper, faint pale mint/teal (#eef6f4), muted deep teal (#315f5c) linework and subtle teal midtones. Restrained editorial art, no saturated turquoise wash, new objects or added text.",
+  "assets": [
+    {
+      "slug": "veterans-peak-body",
+      "path": "topics/teal-20261129/veterans-peak-body.webp",
+      "sha256": "d2b59098174b712d17827e6ba8572b38872b715813b5737e12a9e22555f4dfec",
+      "bytes": 385132,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "working-with-children",
+      "path": "topics/teal-20261129/working-with-children.webp",
+      "sha256": "6aec72159f494ff61ae2d2af85469e4c99fc9e98ec264a8e6804609d6f05bf62",
+      "bytes": 501626,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "rba-cut",
+      "path": "topics/teal-20261129/rba-cut.webp",
+      "sha256": "62b245ed7649f3a8758c2c225e906386cfa1f2de72716e33a43652b315a417f7",
+      "bytes": 514788,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "unemployment",
+      "path": "topics/teal-20261129/unemployment.webp",
+      "sha256": "13a5bf76d355e9392c71d0532daf9c0e94d124919c5ef631b1b10f3550f06fe0",
+      "bytes": 483296,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "housing-approvals",
+      "path": "topics/teal-20261129/housing-approvals.webp",
+      "sha256": "0210e0c3868a8d55a2c6b0022be706398439662075145f7b598060b39ba179a5",
+      "bytes": 455428,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "western-sydney-airport",
+      "path": "topics/teal-20261129/western-sydney-airport.webp",
+      "sha256": "d3441e9fd4ead0072f6513794ea146e39ba37614ee5d567935aace6c2a889ab1",
+      "bytes": 410960,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "renewables-share",
+      "path": "topics/teal-20261129/renewables-share.webp",
+      "sha256": "23f31c2ffd4e99df393d5d22504f812972e64984e34a6e264e7bc1ad0ba7a899",
+      "bytes": 435906,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "urgent-care-clinics",
+      "path": "topics/teal-20261129/urgent-care-clinics.webp",
+      "sha256": "0d601877fe15c7154b8851078b56f97613cba0698d8d526e2dad7d44dc24e212",
+      "bytes": 472256,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "help-debt",
+      "path": "topics/teal-20261129/help-debt.webp",
+      "sha256": "a773825e09c73a7df948cb81b9b2749e1e42d7bcadd781b37be76625df1eac93",
+      "bytes": 498298,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "annual-temperature",
+      "path": "topics/teal-20261129/annual-temperature.webp",
+      "sha256": "da7019e5781a84c1a1b435359937a1fa924536ba20ba0be4c75ed725338290ee",
+      "bytes": 417320,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "slug": "backpacker-visas",
+      "path": "topics/teal-20261129/backpacker-visas.webp",
+      "sha256": "dc264f9188cbae77e6bd2f5cce190c6939111aef6f2592b350be42f29d575f21",
+      "bytes": 562548,
+      "width": 1536,
+      "height": 1024,
+      "description": "Teal pencil illustration of a backpack beside a regional hostel, an orchard and an unbranded minibus.",
+      "generationPrompt": "Refined editorial pencil illustration of an Australian regional hostel verandah, travel backpack beside a timber bench, orchard and fields, eucalyptus, rolling hills and unbranded minibus. No people or lettering. Fine graphite lines, cross-hatching and paper grain, muted deep teal #315f5c on cool near-white pale mint #eef6f4. No sepia or yellow. Landscape 3:2, crop-safe central subject."
+    }
+  ]
+}

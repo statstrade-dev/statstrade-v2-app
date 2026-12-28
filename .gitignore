@@ -60,3 +60,6 @@ thumbs.db
 # emacs
 *.~undo-tree~
 .#*
+
+# All local environment variants contain credentials.
+.env.*.local

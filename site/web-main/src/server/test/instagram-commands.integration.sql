@@ -1,3 +1,4 @@
+CREATE OR REPLACE FUNCTION pg_temp.assert(ok boolean,message text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',message; END IF; RAISE NOTICE 'ST_ASSERT:%',message; END $$;
 \set ON_ERROR_STOP on
 BEGIN;
 CREATE SCHEMA IF NOT EXISTS stats_fn_web;
@@ -22,25 +23,25 @@ BEGIN
     OR NOT result @> jsonb_build_array(jsonb_build_object('event_key','message:echo','text',E'Hello 🦘\nworld')) THEN
   RAISE EXCEPTION 'command replies incorrect: %',result;
  END IF;
- IF stats_rpc.web_instagram_commands_claim('901','902',clock_timestamp()-interval '1 minute')<>'[]' THEN RAISE EXCEPTION 'duplicate reservations'; END IF;
- IF stats_rpc.web_instagram_commands_claim('901','999',clock_timestamp()-interval '1 minute')<>'[]' THEN RAISE EXCEPTION 'cross-account replies'; END IF;
+ PERFORM pg_temp.assert(NOT (stats_rpc.web_instagram_commands_claim('901','902',clock_timestamp()-interval '1 minute')<>'[]'),'duplicate reservations');
+ PERFORM pg_temp.assert(NOT (stats_rpc.web_instagram_commands_claim('901','999',clock_timestamp()-interval '1 minute')<>'[]'),'cross-account replies');
  PERFORM stats_rpc.web_instagram_reply_finish('901','902','message:ping','sent','provider-fixture',NULL);
- IF stats_rpc.web_instagram_reply_finish('901','902','message:ping','failed',NULL,'bad')->>'updated'<>'false' THEN RAISE EXCEPTION 'sent reply changed'; END IF;
+ PERFORM pg_temp.assert(NOT (stats_rpc.web_instagram_reply_finish('901','902','message:ping','failed',NULL,'bad')->>'updated'<>'false'),'sent reply changed');
  -- Five sends per sender per minute, including concurrent reservation safety.
  FOR n IN 1..4 LOOP
   PERFORM stats_rpc.web_instagram_events('901','902',jsonb_build_array(jsonb_build_object('key','message:rate-'||n,'kind','message','data',jsonb_build_object('sender_id','903','timestamp',stamp,'text','/ping'))));
  END LOOP;
  result=stats_rpc.web_instagram_commands_claim('901','902',clock_timestamp()-interval '1 minute');
- IF jsonb_array_length(result)<>3 OR (SELECT count(*) FROM stats_fn_web.instagram_reply WHERE app_id='901' AND status='rate_limited')<>1 THEN RAISE EXCEPTION 'sender rate limit failed'; END IF;
+ PERFORM pg_temp.assert(NOT (jsonb_array_length(result)<>3 OR (SELECT count(*) FROM stats_fn_web.instagram_reply WHERE app_id='901' AND status='rate_limited')<>1),'sender rate limit failed');
  PERFORM stats_rpc.web_instagram_events('901','902',jsonb_build_array(
   jsonb_build_object('key','message:usage','kind','message','data',jsonb_build_object('sender_id','904','timestamp',stamp,'text','/echo')),
   jsonb_build_object('key','message:long','kind','message','data',jsonb_build_object('sender_id','904','timestamp',stamp,'text','/echo '||repeat('🦘',251)))));
  result=stats_rpc.web_instagram_commands_claim('901','902',clock_timestamp()-interval '1 minute');
- IF NOT result @> '[{"event_key":"message:usage","text":"Usage: /echo <text>"},{"event_key":"message:long","text":"Please keep /echo text to 1,000 UTF-8 bytes."}]' THEN RAISE EXCEPTION 'usage/UTF8 limit failed'; END IF;
+ PERFORM pg_temp.assert(NOT (NOT result @> '[{"event_key":"message:usage","text":"Usage: /echo <text>"},{"event_key":"message:long","text":"Please keep /echo text to 1,000 UTF-8 bytes."}]'),'usage/UTF8 limit failed');
  UPDATE stats_fn_web.instagram_reply SET created_at=clock_timestamp()-interval '6 minutes' WHERE app_id='901' AND status='sending';
  result=stats_rpc.web_instagram_commands_claim('901','902',clock_timestamp()-interval '1 minute');
- IF result<>'[]'
-    OR EXISTS(SELECT 1 FROM stats_fn_web.instagram_reply WHERE app_id='901' AND status='sending') THEN RAISE EXCEPTION 'interrupted sends retried'; END IF;
+ PERFORM pg_temp.assert(NOT (result<>'[]'
+    OR EXISTS(SELECT 1 FROM stats_fn_web.instagram_reply WHERE app_id='901' AND status='sending')),'interrupted sends retried');
 END $$;
 RESET ROLE;
 SET LOCAL ROLE anon;
