@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import React from 'react'
 
 import * as civic from '@statstrade/feature/civic/pages.jsx'
@@ -10,7 +8,7 @@ import * as discussion from '@statstrade/feature/civic/discussion.jsx'
 
 import * as layout from '@statstrade/feature/reputation/topic-layout.jsx'
 
-import * as publication from '@statstrade/feature/newsroom/article.jsx'
+import * as template from '@statstrade/feature/civic/perspective-layout.jsx'
 
 // statstrade-web.feature.reputation.perspectives/Perspectives [13] 
 export function Perspectives({articles,issues,debate,curated}){
@@ -18,66 +16,23 @@ export function Perspectives({articles,issues,debate,curated}){
     return ((Date.parse(new Date(b.published_at)) || 0) - (Date.parse(new Date(a.published_at)) || 0)) || a.id.localeCompare(b.id);
   });
   let lead = ordered[0];
+  let related = issues.map(function (issue){
+    return {
+      "href":"/research/" + (issue.shortcode || issue.id),
+      "title":issue.title
+    };
+  }).concat(ordered.slice(1).map(function (article){
+    return {"href":"/newsroom/" + article.id,"title":article.headline};
+  }));
   return (
-    <section
-      className="st-civic-section"
-      aria-label="Public perspectives">
-      <header className="st-civic-heading">
-        <h2>Perspectives</h2>
-        <p>
-          Compare arguments about this topic, assess their evidence and reply to specific points.
-        </p>
-      </header>
-      {(curated || []).map(function (voice,index){
-        return (
-          <article className="st-civic-reasoning" key={voice.id + "-" + index}>
-            <h3>{voice.attribution}</h3>
-            <p>{voice.argument}</p>
-            <a href={voice.url} target="_blank" rel="noopener noreferrer">Original source ↗</a>
-          </article>);
-      })}
-      {debate}
-      {lead ? (
-        <section className="st-panel" aria-label="Featured perspective">
-          <publication.Article article={lead}/>
-          <Link href={"/newsroom/" + lead.id} prefetch={false}>Open this perspective →</Link>
-        </section>) : (((curated || []).length > 0) ? null : (
-        <p className="st-muted-copy">
-          No public perspectives have been published for this topic yet.
-        </p>))}
-      {(ordered.length > 1) ? (
-        <section className="st-civic-section" aria-label="More perspectives">
-          <h3>More perspectives</h3>
-          {ordered.slice(1).map(function (article){
-            return (
-              <article key={article.id} className="st-civic-reasoning">
-                <h4>
-                  <Link href={"/newsroom/" + article.id} prefetch={false}>{article.headline}</Link>
-                </h4>
-                <p className="st-civic-meta">{article.organization}</p>
-                <p>{article.standfirst}</p>
-              </article>);
-          })}
-        </section>) : null}
-      {issues.length ? (
-        <section className="st-civic-section" aria-label="Related storylines">
-          <h3>Related Storylines</h3>
-          <ul>
-            {issues.map(function (issue){
-              return (
-                <li key={issue.id}>
-                  <Link
-                    href={"/research/" + (issue.shortcode || issue.id)}
-                    prefetch={false}>{issue.title}
-                  </Link>
-                </li>);
-            })}
-          </ul>
-        </section>) : null}
-    </section>);
+    <template.PerspectiveLayout
+      lead={lead}
+      curated={curated}
+      related={related}
+      debate={debate}/>);
 }
 
-// statstrade-web.feature.reputation.perspectives/PerspectivesPage [40] 
+// statstrade-web.feature.reputation.perspectives/PerspectivesPage [24] 
 export function PerspectivesPage(){
   let api = page_api.usePageApi("question");
   let context = page_api.usePageApi("question-context");

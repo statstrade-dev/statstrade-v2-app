@@ -4,6 +4,8 @@ import * as router from 'next/router'
 
 import * as knowledge from '@statstrade/feature/civic/knowledge-management.jsx'
 
+import * as shared from '@statstrade/feature/civic/content-library.jsx'
+
 import * as editorial from '@statstrade/feature/civic/editorial.jsx'
 
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
@@ -16,9 +18,10 @@ import * as storyline_imports from '@statstrade/feature/newsroom/storyline-impor
 
 import * as hub from '@statstrade/feature/civic/knowledge-api.jsx'
 
-// statstrade-web.feature.civic.content-management/Sections [9] 
+// statstrade-web.feature.civic.content-management/Sections [10]
 export var Sections = [
   "Storylines",
+  "Content library",
   "Topics",
   "Sources",
   "Discussion",
@@ -28,10 +31,10 @@ export var Sections = [
   "Newsroom"
 ];
 
-// statstrade-web.feature.civic.content-management/Styles [10] 
+// statstrade-web.feature.civic.content-management/Styles [11]
 export var Styles = ".st-content{max-width:1160px;margin:auto;padding:24px;font-size:13px}.st-content h1{font-size:30px}.st-content h2{font-size:21px}.st-content nav,.st-content-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.st-content input:not([type=checkbox]),.st-content textarea,.st-content select{padding:9px;border:1px solid #aac6c5;border-radius:6px;background:transparent;color:inherit;max-width:100%;box-sizing:border-box}.st-content form>label{display:grid;gap:6px;margin:12px 0}.st-content textarea{min-height:90px;width:100%}.st-content fieldset{border:1px solid #aac6c5;border-radius:6px;margin:14px 0;padding:14px}.st-content fieldset label{display:inline-block;margin:6px}.st-content table{width:100%;border-collapse:collapse}.st-content th,.st-content td{padding:12px;text-align:left;border-bottom:1px solid #aac6c5}.st-content-table{overflow:auto}.st-content button:disabled{opacity:.5}.st-content-status{text-transform:capitalize}.st-content .st-civic-form{padding:20px}.st-content .st-panel{margin:18px 0}@media(max-width:600px){.st-content{padding:14px}.st-content th,.st-content td{padding:8px}}";
 
-// statstrade-web.feature.civic.content-management/CategoryForm [11] 
+// statstrade-web.feature.civic.content-management/CategoryForm [12]
 export function CategoryForm({api,row,done}){
   let [name,setName] = React.useState(row.name || "");
   let [description,setDescription] = React.useState(row.description || "");
@@ -116,7 +119,7 @@ export function CategoryForm({api,row,done}){
     </form>);
 }
 
-// statstrade-web.feature.civic.content-management/ContentWorkspace [27] 
+// statstrade-web.feature.civic.content-management/ContentWorkspace [28]
 export function ContentWorkspace(){
   let route = router.useRouter();
   let api = page_api.usePageApi("editorial");
@@ -184,6 +187,8 @@ export function ContentWorkspace(){
           {library.error ? "Select a publisher workspace you administer using the Workspace selector." : "Loading content workspace…"}
         </p>) : (
         <div key={library.brand + ":" + library.actor}>
+          {((section == "Content library") && library.actor && library.brand) ? (
+            <shared.Library key={library.actor + library.brand} api={library}/>) : null}
           {(section == "Topics") ? (
             <knowledge.TopicManager api={library} areas={areas}/>) : null}
           {(section == "Storylines") ? (

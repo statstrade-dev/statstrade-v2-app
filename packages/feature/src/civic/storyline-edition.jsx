@@ -1,12 +1,14 @@
 import React from 'react'
 
+import * as tools from '@statstrade/feature/civic/document-tools.jsx'
+
 import * as research from '@statstrade/feature/civic/storyline-research.jsx'
 
 import * as prose from '@statstrade/feature/civic/storyline-rich-text.jsx'
 
 import * as hub from '@statstrade/feature/civic/knowledge-api.jsx'
 
-// statstrade-web.feature.civic.storyline-edition/Lanes [6] 
+// statstrade-web.feature.civic.storyline-edition/Lanes [6]
 export var Lanes = [
   ["all","All milestones"],
   ["policy","Policy"],
@@ -15,7 +17,7 @@ export var Lanes = [
   ["general","General"]
 ];
 
-// statstrade-web.feature.civic.storyline-edition/Collections [7] 
+// statstrade-web.feature.civic.storyline-edition/Collections [7]
 export var Collections = [
   [
   "chapters",
@@ -68,7 +70,7 @@ export var Collections = [
 ]
 ];
 
-// statstrade-web.feature.civic.storyline-edition/initial [12] 
+// statstrade-web.feature.civic.storyline-edition/initial [12]
 export function initial(){
   return {
     "question":"",
@@ -82,14 +84,14 @@ export function initial(){
   };
 }
 
-// statstrade-web.feature.civic.storyline-edition/put [14] 
+// statstrade-web.feature.civic.storyline-edition/put [14]
 export function put(row,key,value){
   let next = Object.assign({},row);
   next[key] = value;
   return next;
 }
 
-// statstrade-web.feature.civic.storyline-edition/link [16] 
+// statstrade-web.feature.civic.storyline-edition/link [16]
 export function link(sources,id,label){
   let entry = sources.find(function (s){
     return s.id == id;
@@ -98,7 +100,7 @@ export function link(sources,id,label){
     <a href={"#editorial-source-" + id}>{label || entry.title}</a>) : null;
 }
 
-// statstrade-web.feature.civic.storyline-edition/Timeline [19] 
+// statstrade-web.feature.civic.storyline-edition/Timeline [19]
 export function Timeline({events,sources,fixed}){
   let [lane,setLane] = React.useState("all");
   let selected = fixed || lane;
@@ -220,12 +222,12 @@ export function Timeline({events,sources,fixed}){
     </section>);
 }
 
-// statstrade-web.feature.civic.storyline-edition/chartDate [65] 
+// statstrade-web.feature.civic.storyline-edition/chartDate [65]
 export function chartDate(label){
   return Date.parse(((label || "").length == 4) ? (label + "-01-01") : label);
 }
 
-// statstrade-web.feature.civic.storyline-edition/Chart [66] 
+// statstrade-web.feature.civic.storyline-edition/Chart [66]
 export function Chart({chart,sources}){
   let points = chart.points || [];
   let values = points.map(function (p){
@@ -260,9 +262,9 @@ export function Chart({chart,sources}){
             return (
               <li key={i}>
                 {p.label}
-                 
+
                 <meter min={min} max={max} value={p.value} aria-label={p.label}/>
-                 
+
                 {p.value}
               </li>);
           })}
@@ -321,7 +323,7 @@ export function Chart({chart,sources}){
     </figure>);
 }
 
-// statstrade-web.feature.civic.storyline-edition/Reader [89] 
+// statstrade-web.feature.civic.storyline-edition/Reader [89]
 export function Reader({doc}){
   return (
     <section
@@ -346,6 +348,8 @@ export function Reader({doc}){
           <section key={item.id} id={"chapter-" + item.id}>
             <h3>{item.title}</h3>
             <prose.BlockProse value={item.body} sources={doc.sources}/>
+            {item.publication ? (
+              <tools.Pinned doc={item.publication}/>) : null}
             {item.timeline ? (
               <Timeline
                 events={doc.events}
@@ -382,17 +386,12 @@ export function Reader({doc}){
     </section>);
 }
 
-// statstrade-web.feature.civic.storyline-edition/Published [107] 
+// statstrade-web.feature.civic.storyline-edition/Published [108]
 export function Published({issueId,fallback,section}){
   let [edition,setEdition] = React.useState(null);
   React.useEffect(function (){
     let controller = new AbortController();
-    hub.rpc(
-      "web_storyline_editorial",
-      {"issue_id":issueId},
-      null,
-      controller.signal
-    ).then(function (value){
+    hub.rpc("web_campaign",{"campaign_id":issueId},null,controller.signal).then(function (value){
       if(!controller.signal.aborted){
         setEdition(value);
       }
@@ -410,7 +409,7 @@ export function Published({issueId,fallback,section}){
     <Reader doc={edition.document}/>)) : fallback;
 }
 
-// statstrade-web.feature.civic.storyline-edition/importDraft [116] 
+// statstrade-web.feature.civic.storyline-edition/importDraft [117]
 export function importDraft(text,doc){
   let next = Object.assign({},doc,{
     "chapters":[],
@@ -481,7 +480,7 @@ export function importDraft(text,doc){
   return {"document":next,"warnings":warnings};
 }
 
-// statstrade-web.feature.civic.storyline-edition/EditorField [146] 
+// statstrade-web.feature.civic.storyline-edition/EditorField [147]
 export function EditorField({name,label,value,change,options}){
   return (
     <label>
@@ -519,7 +518,7 @@ export function EditorField({name,label,value,change,options}){
     </label>);
 }
 
-// statstrade-web.feature.civic.storyline-edition/CollectionEditor [154] 
+// statstrade-web.feature.civic.storyline-edition/CollectionEditor [155]
 export function CollectionEditor({name,label,fields,doc,change}){
   let rows = doc[name];
   let [selected,setSelected] = React.useState("");
@@ -678,7 +677,7 @@ export function CollectionEditor({name,label,fields,doc,change}){
     </section>);
 }
 
-// statstrade-web.feature.civic.storyline-edition/Editor [207] 
+// statstrade-web.feature.civic.storyline-edition/Editor [208]
 export function Editor({row,api}){
   let [record,setRecord] = React.useState(null);
   let [doc,setDoc] = React.useState(initial());
@@ -689,9 +688,16 @@ export function Editor({row,api}){
   let [pending,setPending] = React.useState(null);
   let [section,setSection] = React.useState("briefing");
   function call(m,signal){
+    let args = {"org_id":api.brand,"campaign_id":row.id};
+    if(!(m.op == "read")){
+      args.expected_revision = (m.expected_revision || null);
+    }
+    if(m.op == "save"){
+      args.document = m.document;
+    }
     return hub.rpc(
-      "org_storyline_editorial",
-      {"org_id":api.brand,"issue_id":row.id,"m":m},
+      "campaign_edition_" + ((m.op == "save") ? "save_document" : m.op),
+      args,
       api.token,
       signal
     );

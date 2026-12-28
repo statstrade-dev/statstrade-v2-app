@@ -64,6 +64,7 @@
     ".next-onboarding-overlay-test/types/**/*.ts",
     ".next-production/types/**/*.ts",
     ".next-real-data/types/**/*.ts",
+    ".next-storyline-check/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
     "src/**/*.js",

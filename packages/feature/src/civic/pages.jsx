@@ -16,11 +16,13 @@ import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
 import * as discussion from '@statstrade/feature/civic/discussion.jsx'
 
+import * as template from '@statstrade/feature/civic/perspective-layout.jsx'
+
 import * as source_library from '@statstrade/feature/civic/source-library.jsx'
 
 import * as artwork from '@statstrade/feature/newsroom/cards.jsx'
 
-// statstrade-web.feature.civic.pages/Regions [5] 
+// statstrade-web.feature.civic.pages/Regions [6] 
 export var Regions = [
   {"id":"national","title":"National"},
   {"id":"NSW","title":"New South Wales"},
@@ -35,7 +37,7 @@ export var Regions = [
   {"id":"Waverley","title":"Waverley Council, NSW"}
 ];
 
-// statstrade-web.feature.civic.pages/dateLabel [6] 
+// statstrade-web.feature.civic.pages/dateLabel [7] 
 export function dateLabel(value){
   if((null == value) || (value == "")){
     return "Not yet set";
@@ -52,7 +54,7 @@ export function dateLabel(value){
   });
 }
 
-// statstrade-web.feature.civic.pages/Sources [11] 
+// statstrade-web.feature.civic.pages/Sources [12] 
 export function Sources({rows}){
   return (
     <ul className="st-civic-sources">
@@ -67,24 +69,24 @@ export function Sources({rows}){
     </ul>);
 }
 
-// statstrade-web.feature.civic.pages/resolutionLabel [14] 
+// statstrade-web.feature.civic.pages/resolutionLabel [15] 
 export function resolutionLabel(value){
   return topic_card.resolutionLabel(value);
 }
 
-// statstrade-web.feature.civic.pages/ForecastCard [16] 
+// statstrade-web.feature.civic.pages/ForecastCard [17] 
 export function ForecastCard({row}){
   return (
     <topic_card.TopicCard row={row} issue={false}/>);
 }
 
-// statstrade-web.feature.civic.pages/IssueCard [18] 
+// statstrade-web.feature.civic.pages/IssueCard [19] 
 export function IssueCard({row,featured}){
   return (
     <topic_card.TopicCard row={row} issue={true} featured={featured}/>);
 }
 
-// statstrade-web.feature.civic.pages/Pagination [20] 
+// statstrade-web.feature.civic.pages/Pagination [21] 
 export function Pagination({api}){
   let offset = Number((api.data.pagination && api.data.pagination.offset) || 0);
   let limit = Number((api.data.pagination && api.data.pagination.limit) || 20);
@@ -124,7 +126,7 @@ export function Pagination({api}){
     </div>);
 }
 
-// statstrade-web.feature.civic.pages/Status [29] 
+// statstrade-web.feature.civic.pages/Status [30] 
 export function Status({api}){
   return (
     <React.Fragment>
@@ -138,7 +140,7 @@ export function Status({api}){
     </React.Fragment>);
 }
 
-// statstrade-web.feature.civic.pages/BrowsePagination [33] 
+// statstrade-web.feature.civic.pages/BrowsePagination [34] 
 export function BrowsePagination({api,filters,setFilters}){
   let more = (api.data.questions || api.data.issues || []).length >= 20;
   if((filters.offset == 0) && !more){
@@ -168,7 +170,7 @@ export function BrowsePagination({api,filters,setFilters}){
     </div>);
 }
 
-// statstrade-web.feature.civic.pages/Browse [40] 
+// statstrade-web.feature.civic.pages/Browse [41] 
 export function Browse({mode}){
   let api = page_api.usePageApi(mode);
   let route = router.useRouter();
@@ -258,7 +260,7 @@ export function Browse({mode}){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/ReasoningForm [72] 
+// statstrade-web.feature.civic.pages/ReasoningForm [73] 
 export function ReasoningForm({api,issueId,questions,existing,parent,onDone}){
   let [argument,setArgument] = React.useState(
     (existing && existing.content && existing.content.argument) || ""
@@ -371,11 +373,14 @@ export function ReasoningForm({api,issueId,questions,existing,parent,onDone}){
     </form>);
 }
 
-// statstrade-web.feature.civic.pages/Issue [91] 
+// statstrade-web.feature.civic.pages/Issue [92] 
 export function Issue({section}){
   let api = page_api.usePageApi("issue");
   let context = React.useContext(page_api.PageContext);
   let item = api.data.issue;
+  let reporting = (api.data.articles || []).slice().sort(function (a,b){
+    return (Date.parse(b.published_at) || 0) - (Date.parse(a.published_at) || 0);
+  });
   let path = "/research/" + ((item && (item.shortcode || item.id)) || "");
   let route = router.useRouter();
   React.useEffect(function (){
@@ -442,6 +447,7 @@ export function Issue({section}){
                   aria-current={(key == (section || "")) ? "page" : null}>{label}
                 </Link>);
             })}
+            <Link href={path + "#perspectives"} prefetch={false}>Perspectives</Link>
           </nav>
           {context.actor ? (
             <button
@@ -525,31 +531,17 @@ export function Issue({section}){
             id="perspectives"
             hidden={Boolean(section)}>
             <h2>Perspectives</h2>
-            <p>
-              Compare arguments about the Storyline and reply with evidence.
-            </p>
-            <discussion.Discussion issueId={item.id} perspectives={true}/>
-            {(item.perspectives || []).filter(function (voice){
-              return !voice.topic_id;
-            }).map(function (voice,index){
-              return (
-                <article className="st-civic-reasoning" key={index}>
-                  <p className="st-kicker">Selected perspective</p>
-                  <h3>{voice.attribution}</h3>
-                  <p>{voice.argument}</p>
-                  <a href={voice.url} target="_blank" rel="noopener noreferrer">Original source ↗</a>
-                </article>);
-            })}
-            {(api.data.articles || []).map(function (article){
-              return (
-                <article className="st-civic-reasoning" key={article.id}>
-                  <p className="st-kicker">Published reporting</p>
-                  <h3>
-                    <Link href={"/newsroom/" + article.id} prefetch={false}>{article.headline}</Link>
-                  </h3>
-                  <p>{article.standfirst}</p>
-                </article>);
-            })}
+            <template.PerspectiveLayout
+              lead={reporting[0]}
+              sources={item.sources}
+              curated={(item.perspectives || []).filter(function (voice){
+                  return !voice.topic_id;
+                })}
+              related={reporting.slice(1).map(function (article){
+                  return {"href":"/newsroom/" + article.id,"title":article.headline};
+                })}
+              debate={(
+                  <discussion.Discussion issueId={item.id} perspectives={true}/>)}/>
             <h3>Community reasoning</h3>
             <p className="st-muted-copy">
               Contributions and responses are reviewed before publication.
@@ -680,7 +672,7 @@ export function Issue({section}){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/QuestionContext [172] 
+// statstrade-web.feature.civic.pages/QuestionContext [176] 
 export function QuestionContext(){
   let api = page_api.usePageApi("question-context");
   let issues = api.data.issues || [];
@@ -699,7 +691,7 @@ export function QuestionContext(){
     </nav>) : null;
 }
 
-// statstrade-web.feature.civic.pages/QuestionRelated [177] 
+// statstrade-web.feature.civic.pages/QuestionRelated [181] 
 export function QuestionRelated(){
   let api = page_api.usePageApi("question-context");
   let issues = api.data.issues || [];
@@ -757,7 +749,7 @@ export function QuestionRelated(){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/QuestionSources [194] 
+// statstrade-web.feature.civic.pages/QuestionSources [198] 
 export function QuestionSources(){
   let route = router.useRouter();
   let api = page_api.usePageApi("question-context");
@@ -781,12 +773,12 @@ export function QuestionSources(){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/statusLabel [203] 
+// statstrade-web.feature.civic.pages/statusLabel [207] 
 export function statusLabel(status){
   return ["subscription","vesting","trading"].includes(status) ? "open" : ((status == "discarded") ? "void" : status);
 }
 
-// statstrade-web.feature.civic.pages/ActivityContent [205] 
+// statstrade-web.feature.civic.pages/ActivityContent [209] 
 export function ActivityContent({api}){
   return (
     <section className="st-page st-civic-page">
@@ -856,14 +848,14 @@ export function ActivityContent({api}){
     </section>);
 }
 
-// statstrade-web.feature.civic.pages/Activity [216] 
+// statstrade-web.feature.civic.pages/Activity [220] 
 export function Activity(){
   let api = page_api.usePageApi("activity");
   return (
     <ActivityContent api={api}/>);
 }
 
-// statstrade-web.feature.civic.pages/PublicationContext [218] 
+// statstrade-web.feature.civic.pages/PublicationContext [222] 
 export function PublicationContext(){
   let api = page_api.usePageApi("publication-context");
   return (

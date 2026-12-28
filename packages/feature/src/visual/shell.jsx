@@ -8,6 +8,8 @@ import Link from 'next/link'
 
 import {ArrowLeft,ArrowUpRight,Instagram} from '@tamagui/lucide-icons'
 
+import ClanInbox from '@statstrade/feature/clans/inbox.jsx'
+
 import * as T from 'tamagui'
 
 import * as information from '@statstrade/feature/site/information.jsx'
@@ -27,7 +29,7 @@ import * as global from '@statstrade/edge/global-store.jsx'
 import * as page_api from '@statstrade/edge/substrate/page-api.jsx'
 
 // statstrade-web.feature.visual.shell/StylesheetHref [20] 
-export var StylesheetHref = "/visual-language.css?v=b2eef1899829";
+export var StylesheetHref = "/visual-language.css?v=0ce3ebf7cf5e";
 
 // statstrade-web.feature.visual.shell/ShellContext [21] 
 export var ShellContext = React.createContext(null);
@@ -606,6 +608,12 @@ export function Shell({routeKey,children}){
             <strong>{(org && selected && selected.title) || design.title}</strong>
           </div>
           <div className="st-app-shell__header-tools">
+            {(signedIn && entry.session && entry.session.user) ? (
+              <ClanInbox
+                key={entry.session.user.id}
+                actor={entry.session.user.id}
+                token={entry.session.access_token}
+                topic={topicView ? route.query.topic_id : null}/>) : null}
             <button
               className="st-secondary-button"
               type="button"
@@ -832,7 +840,7 @@ export function Shell({routeKey,children}){
     </ShellContext.Provider>);
 }
 
-// statstrade-web.feature.visual.shell/BrandBoundary [265] 
+// statstrade-web.feature.visual.shell/BrandBoundary [267] 
 export function BrandBoundary({children}){
   let api = page_api.usePageApi("shell");
   let context = React.useContext(ShellContext);
@@ -921,7 +929,7 @@ export function BrandBoundary({children}){
   return children;
 }
 
-// statstrade-web.feature.visual.shell/StaffBoundary [302] 
+// statstrade-web.feature.visual.shell/StaffBoundary [304] 
 export function StaffBoundary({children}){
   let api = page_api.usePageApi("access");
   let context = React.useContext(ShellContext);

@@ -19,6 +19,8 @@ export function StorylineImportPanel(){
   let [selected,setSelected] = React.useState(null);
   let [choices,setChoices] = React.useState({});
   let [reason,setReason] = React.useState("");
+  let [releaseUser,setReleaseUser] = React.useState("");
+  let [confirmed,setConfirmed] = React.useState(false);
   let [busy,setBusy] = React.useState(false);
   let [error,setError] = React.useState("");
   let [notice,setNotice] = React.useState("");
@@ -57,6 +59,7 @@ export function StorylineImportPanel(){
     return request("storylines-inspect",{"id":id}).then(function (data){
       setSelected(data);
       setChoices({});
+      setConfirmed(false);
     });
   }
   let currentDesk = ((state && state.mapping.desks) || []).find(function (row){
@@ -245,6 +248,54 @@ export function StorylineImportPanel(){
                     </select>
                   </label>);
               })}
+              <details>
+                <summary>Delegate release of this revision</summary>
+                <p>
+                  Prepare Topic mappings before the assigned publisher reviews the Storyline.
+                </p>
+                <label>
+                  Statstrade account ID
+                  <input
+                    value={releaseUser}
+                    onChange={function (e){
+                        setReleaseUser(e.target.value);
+                      }}/>
+                </label>
+                <button
+                  type="button"
+                  disabled={busy || !releaseUser.trim() || !["pending","approved"].includes(selected.status)}
+                  onClick={function (){
+                      perform(async function (){
+                        await request(
+                          "storylines-grant_release",
+                          {"id":selected.id,"user_id":releaseUser.trim()}
+                        );
+                        setReleaseUser("");
+                        await inspect(selected.id);
+                      });
+                    }}>Grant release access
+                </button>
+                {(selected.release_users || []).map(function (user){
+                  return (
+                    <p key={user}>
+                      {user}
+                       
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={function (){
+                            perform(async function (){
+                              await request(
+                                "storylines-revoke_release",
+                                {"id":selected.id,"user_id":user}
+                              );
+                              await inspect(selected.id);
+                            });
+                          }}>Revoke
+                      </button>
+                    </p>);
+                })}
+              </details>
               <label>
                 Review note
                 <input
@@ -258,7 +309,19 @@ export function StorylineImportPanel(){
                 <p>
                   The destination changed. Compare this revision with the current content before reviewing again.
                 </p>) : null}
+              {(selected.status == "approved") ? (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    onChange={function (e){
+                        setConfirmed(e.target.checked);
+                      }}/>
+                  Publish source revision 
+                  <code>{selected.source_revision}</code>
+                </label>) : null}
               {[
+                ["prepare","Prepare Topic mappings"],
                 ["approve","Approve revision"],
                 ["request_changes","Request changes"],
                 ["refresh_review","Refresh review baseline"],
@@ -268,7 +331,7 @@ export function StorylineImportPanel(){
                 return (
                   <button
                     key={op}
-                    disabled={busy || !reason.trim() || (selected.status == "published") || (selected.status == "changes_requested") || ((op == "refresh_review") && !stale) || ((op == "publish") && (stale || !(selected.status == "approved"))) || ((op == "approve") && (stale || !(selected.status == "pending") || selected.bundle.proposals.some(function (p){
+                    disabled={busy || !reason.trim() || (selected.status == "published") || (selected.status == "changes_requested") || ((op == "refresh_review") && !stale) || ((op == "publish") && (!confirmed || stale || !(selected.status == "approved"))) || (["prepare","approve"].includes(op) && (stale || !(selected.status == "pending") || selected.bundle.proposals.some(function (p){
                         return !choices[p.id];
                       })))}
                     onClick={function (){
@@ -277,10 +340,12 @@ export function StorylineImportPanel(){
                           Object.keys(choices).forEach(function (key){
                             topics[key] = ((choices[key] == "create") ? null : choices[key]);
                           });
-                          await request(
-                            "storylines-" + op,
-                            {"id":selected.id,"reason":reason,"topics":topics}
-                          );
+                          await request("storylines-" + op,{
+                            "id":selected.id,
+                            "reason":reason,
+                            "topics":topics,
+                            "confirmed_revision":confirmed ? selected.source_revision : null
+                          });
                           await inspect(selected.id);
                           await loadImports();
                           setNotice("Storyline review updated.");

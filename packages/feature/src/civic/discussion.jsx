@@ -121,16 +121,64 @@ export function ViewText({body}){
     </div>);
 }
 
-// statstrade-web.feature.civic.discussion/ViewCard [29] 
-export function ViewCard({item,original,replies,onReply,actor,href,perspectives}){
+// statstrade-web.feature.civic.discussion/DiscussionVote [29] 
+export function DiscussionVote({item,api,href}){
+  let [score,setScore] = React.useState(item.votes || 0);
+  let [choice,setChoice] = React.useState(item.my_vote || 0);
+  React.useEffect(function (){
+    setScore(item.votes || 0);
+    setChoice(item.my_vote || 0);
+  },[item.id,item.votes,item.my_vote]);
+  let signIn = journey.signInHref(href.split("#")[0] + "#view-" + item.id);
+  function control(direction,label,symbol){
+    if(!api.actor){
+      return (
+        <a href={signIn} aria-label={"Sign in to " + label}>{symbol}</a>);
+    }
+    return (
+      <button
+        type="button"
+        disabled={api.busy}
+        aria-pressed={direction == choice}
+        aria-label={label}
+        onClick={function (){
+            api.command({
+              "op":"vote",
+              "comment_id":item.id,
+              "direction":(direction == choice) ? 0 : direction
+            }).then(function (result){
+              setScore(result.votes);
+              setChoice(result.my_vote);
+            }).catch(function (){
+              null;
+            });
+          }}>{symbol}
+      </button>);
+  }
+  return (
+    <div
+      className="st-discussion-vote"
+      role="group"
+      aria-label={item.parent_id ? "Comment votes" : "Perspective votes"}>
+      {control(1,"upvote","↑")}
+      <output aria-label="Vote score">{score}</output>
+      {control(-1,"downvote","↓")}
+    </div>);
+}
+
+// statstrade-web.feature.civic.discussion/ViewCard [45] 
+export function ViewCard({item,original,replies,onReply,actor,href,perspectives,api}){
   let handle = item.handle || "member";
   let headline = !item.parent_id && (item.body || "").match(new RegExp("^## ([^\\n]+)\\n\\n"));
   let prose = headline ? item.body.slice(headline[0].length) : item.body;
+  let votes = perspectives && api;
   return (
     <article
-      className={"st-discussion-post" + (item.parent_id ? " st-discussion-post--reply" : "")}
+      className={"st-discussion-post" + (item.parent_id ? " st-discussion-post--reply" : "") + (votes ? " st-discussion-post--votable" : "")}
       id={"view-" + item.id}>
-      <div className="st-discussion-post__avatar" aria-hidden={true}>{handle.slice(0,1).toUpperCase()}</div>
+      {(votes && !item.parent_id) ? (
+        <DiscussionVote item={item} api={api} href={href}/>) : (votes ? null : (
+        <div className="st-discussion-post__avatar" aria-hidden={true}>{handle.slice(0,1).toUpperCase()}</div>))}
       <div className="st-discussion-post__main">
         <header className="st-discussion-post__byline">
           <a
@@ -171,10 +219,12 @@ export function ViewCard({item,original,replies,onReply,actor,href,perspectives}
             <span>{replies + ((replies == 1) ? " reply" : " replies")}</span>) : null}
         </footer>
       </div>
+      {(votes && item.parent_id) ? (
+        <DiscussionVote item={item} api={api} href={href}/>) : null}
     </article>);
 }
 
-// statstrade-web.feature.civic.discussion/DiscussionContent [47] 
+// statstrade-web.feature.civic.discussion/DiscussionContent [66] 
 export function DiscussionContent({api,target,offset,setOffset,href,perspectives}){
   let [parent,setParent] = React.useState(null);
   let [notice,setNotice] = React.useState(null);
@@ -235,6 +285,7 @@ export function DiscussionContent({api,target,offset,setOffset,href,perspectives
                 <div className="st-discussion-thread" key={item.id}>
                   <ViewCard
                     item={item}
+                    api={api}
                     actor={api.actor}
                     href={href}
                     onReply={reply}
@@ -248,6 +299,7 @@ export function DiscussionContent({api,target,offset,setOffset,href,perspectives
                             key={child.id}
                             item={child}
                             original={item}
+                            api={api}
                             actor={api.actor}
                             href={href}
                             onReply={reply}
@@ -312,7 +364,7 @@ export function DiscussionContent({api,target,offset,setOffset,href,perspectives
     </section>);
 }
 
-// statstrade-web.feature.civic.discussion/DiscussionBody [79] 
+// statstrade-web.feature.civic.discussion/DiscussionBody [98] 
 export function DiscussionBody({topicId,issueId,perspectives}){
   let [offset,setOffset] = React.useState(0);
   let target = topicId ? {"topic_id":topicId} : {"issue_id":issueId};
@@ -328,7 +380,7 @@ export function DiscussionBody({topicId,issueId,perspectives}){
       perspectives={perspectives}/>);
 }
 
-// statstrade-web.feature.civic.discussion/Discussion [85] 
+// statstrade-web.feature.civic.discussion/Discussion [104] 
 export function Discussion({topicId,issueId,perspectives}){
   let entry = React.useContext(auth.AuthEntryContext);
   return (
@@ -339,7 +391,7 @@ export function Discussion({topicId,issueId,perspectives}){
       perspectives={perspectives}/>);
 }
 
-// statstrade-web.feature.civic.discussion/DiscussionPage [88] 
+// statstrade-web.feature.civic.discussion/DiscussionPage [107] 
 export function DiscussionPage(){
   let api = page_api.usePageApi("question");
   let question = api.data.question;
@@ -363,7 +415,7 @@ export function DiscussionPage(){
     </section>);
 }
 
-// statstrade-web.feature.civic.discussion/ReviewCard [97] 
+// statstrade-web.feature.civic.discussion/ReviewCard [116] 
 export function ReviewCard({api,item}){
   let [note,setNote] = React.useState("");
   function review(decision){
@@ -424,7 +476,7 @@ export function ReviewCard({api,item}){
     </article>);
 }
 
-// statstrade-web.feature.civic.discussion/DiscussionManager [108] 
+// statstrade-web.feature.civic.discussion/DiscussionManager [127] 
 export function DiscussionManager(){
   let [status,setStatus] = React.useState("pending");
   let api = hub.useKnowledge({"op":"discussion_snapshot","status":status},true);

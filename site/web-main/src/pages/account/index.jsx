@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import * as release from '@statstrade/feature/newsroom/assigned-releases.jsx'
+
 // statstrade-web.page.account.index/Page [4] 
 export function Page(){
   return (
@@ -12,10 +14,11 @@ export function Page(){
         <p><Link href="/account/wallet">Wallet & reputation</Link></p>
         <p><Link href="/account/activity">Activity</Link></p>
       </nav>
+      <release.AssignedReleases/>
     </section>);
 }
 
-// statstrade-web.page.account.index/page-model-key [12] 
+// statstrade-web.page.account.index/page-model-key [13] 
 Page["pageModelKey"] = "/account";
 
 export default Page
