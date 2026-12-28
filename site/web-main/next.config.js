@@ -75,6 +75,9 @@ module.exports = () => {
       tsconfigPath: 'tsconfig.app.json',
       ignoreBuildErrors: true,
     },
+    async rewrites() {
+      return [{ source: '/arcade/statsleague', destination: '/arcade/statsleague/index.html' }]
+    },
     async redirects() {
       return [
         { source: '/manage/:path*', destination: '/admin/:path*', permanent: true },

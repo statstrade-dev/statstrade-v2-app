@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>StatsLeague · Karting</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url('/fonts/dm-sans.ttf');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #102424;
+        color: #f3fff8;
+        font:
+          16px DM,
+          system-ui;
+        --card: #1f3837;
+        --muted: #b6d0ca;
+      }
+      @media (prefers-color-scheme: light) {
+        body {
+          background: #f6faf6;
+          color: #142f2c;
+          --card: #e0ece9;
+          --muted: #365450;
+        }
+      }
+      main {
+        max-width: 520px;
+        margin: auto;
+        padding: 18px 20px 32px;
+      }
+      header,
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      strong,
+      h1,
+      h2,
+      button {
+        font:
+          italic 950 19px/1.1 Arial,
+          sans-serif;
+        letter-spacing: -0.6px;
+        text-transform: uppercase;
+      }
+      strong {
+        background: #092929;
+        color: white;
+        padding: 10px;
+        border-radius: 9px;
+      }
+      i {
+        color: #dafa63;
+      }
+      h1 {
+        font-size: 36px;
+        margin: 24px 0 16px;
+      }
+      p {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      button {
+        background: var(--card);
+        border: 0;
+        color: inherit;
+        padding: 15px;
+        width: 100%;
+        margin: 5px 0;
+        cursor: pointer;
+        border-radius: 15px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      button:active,
+      .primary {
+        color: #112922;
+        background: #dafa63;
+      }
+      small {
+        font:
+          600 13px DM,
+          system-ui;
+        display: block;
+        margin-top: 5px;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: clamp(190px, 32vh, 315px);
+        border-radius: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .grid button {
+        border-top: 5px solid var(--paint);
+      }
+      #hud {
+        display: none;
+      }
+      .driving {
+        overflow: hidden;
+        touch-action: none;
+      }
+      .driving main {
+        display: none;
+      }
+      .driving canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+      }
+      .driving #hud {
+        display: block;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        color: white;
+        font-weight: 800;
+      }
+      .dash,
+      .controls {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(96%, 680px);
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      .dash {
+        top: max(12px, env(safe-area-inset-top));
+        border-radius: 18px;
+        background: #082527ed;
+      }
+      .controls {
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      #hud button {
+        pointer-events: auto;
+        margin: 0;
+        width: auto;
+        background: #082527ee;
+        color: white;
+        min-width: 52px;
+      }
+      .controls button {
+        height: 78px;
+        flex: 1;
+        font-size: 30px;
+      }
+      #hud #brake {
+        background: #dafa63;
+        color: #102424;
+        font-size: 20px;
+        flex: 1.5;
+      }
+      #pickup {
+        position: absolute;
+        right: 14px;
+        top: 108px;
+        font-size: 15px;
+      }
+      #signal {
+        position: absolute;
+        left: 50%;
+        top: 34%;
+        transform: translateX(-50%);
+        font-size: 25px;
+        text-align: center;
+        min-width: 190px;
+      }
+      #signal:empty {
+        display: none;
+      }
+      #map {
+        position: absolute;
+        top: 108px;
+        left: 14px;
+        width: 110px;
+        height: 85px;
+        background: #092929cc;
+        border-radius: 14px;
+      }
+      #stats {
+        font-size: 14px;
+      }
+      .hint {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 15px;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #devices {
+        position: absolute;
+        bottom: calc(105px + env(safe-area-inset-bottom));
+        width: min(96%, 660px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 5px;
+      }
+      #hud #devices button {
+        flex: 1;
+        font-size: 12px;
+        min-height: 52px;
+        padding: 4px;
+        color: #dafa63;
+      }
+      .paths {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 10px;
+        margin: 16px 0;
+      }
+      .paths > div {
+        background: linear-gradient(#73a8a5, #73a8a5) center/2px calc(100% - 48px) no-repeat;
+      }
+      .paths strong {
+        display: block;
+        text-align: center;
+        font-size: 16px;
+        color: #dafa63;
+      }
+      .paths button {
+        font-size: 16px;
+        padding: 12px 7px;
+        margin-top: 15px;
+      }
+      .paths button:disabled {
+        opacity: 1;
+        color: var(--muted);
+      }
+      section button {
+        touch-action: pan-y;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        accent-color: #17bb91;
+        margin-top: 6px;
+      }
+      #hud #turbo {
+        position: absolute;
+        right: 14px;
+        top: 165px;
+        font-size: 14px;
+        color: #dafa63;
+        padding: 12px;
+      }
+      #hp {
+        position: absolute;
+        right: 14px;
+        top: 218px;
+        font-size: 14px;
+        background: #082527ee;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><i>///</i> STATS<i>LEAGUE</i></strong
+        ><b id="parts"></b>
+      </header>
+      <h1></h1>
+      <div id="preview"></div>
+      <section></section>
+    </main>
+    <div id="hud">
+      <button id="turbo"></button><strong id="hp"></strong>
+      <div id="devices"></div>
+      <div class="dash">
+        <div id="stats"></div>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </div>
+      <canvas id="map" width="220" height="170"></canvas><button id="pickup"></button
+      ><strong id="signal"></strong>
+      <div class="controls">
+        <button id="left" aria-label="Left">‹</button
+        ><button id="right" aria-label="Right">›</button><button id="brake">Drift</button>
+      </div>
+    </div>
+    <script src="./game.js"></script>
+  </body>
+</html>
